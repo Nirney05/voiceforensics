@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -16,6 +17,7 @@
     "wavesurfer.js": "7.12.12"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/node": "20.19.43",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
