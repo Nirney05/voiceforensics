@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pandas as pd
@@ -66,6 +67,7 @@ def test_all_stages_on_toy(tmp_path: Path, toy_manifest: pd.DataFrame, toy_dir: 
         real_run.evaluate(r)
     timing = json.loads(real_run.pilot(r, n_clips=1000, n_score=4).read_text())
     assert len(timing["models"]) == len(real_run.MODELS)
+    assert all(m["score_s_per_clip"] > 0 and m["load_s"] > 0 for m in timing["models"])
     pilot_df, _ = splits.load_split(tmp_path / "splits", "pilot/pilot")
     assert set(pilot_df["split"]) == {"train", "val"}
 
@@ -83,6 +85,14 @@ def test_all_stages_on_toy(tmp_path: Path, toy_manifest: pd.DataFrame, toy_dir: 
     real_run.evaluate(r)
     real_run.robustness(r)
     assert access_log.read_text() == accesses and checkpoint.stat().st_mtime_ns == modified, "finished work is reused"
+
+    # Once the test set has been used, changed settings must not overwrite the evaluated checkpoints.
+    real_run.train(replace(r, overrides=(*r.overrides, "train.lr_head=0.01")))
+    assert checkpoint.stat().st_mtime_ns == modified, "evaluated checkpoints are never retrained"
+    # The report only reads saved results. Different settings must fail, not quietly score the test set again.
+    with pytest.raises(SystemExit, match="robustness stage"):
+        real_run.report(replace(r, subset=6))
+    assert access_log.read_text() == accesses
 
     text = real_run.report(r).read_text(encoding="utf-8")
     assert "## Test results" in text and "## Robustness" in text and "Fusion (concat)" in text

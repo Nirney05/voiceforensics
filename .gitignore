@@ -30,3 +30,5 @@ __pycache__/
 node_modules/
 .next/
 reports/results/*/scores/
+CLAUDE.local.md
+.claude/settings.local.json

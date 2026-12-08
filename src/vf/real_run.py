@@ -26,8 +26,9 @@ import pandas as pd
 import torch
 
 from vf.config import Config, load_config, resolve
+from vf.data.datasets import WaveStore
 from vf.data.splits import SplitMeta, load_split, save_split, split_hash
-from vf.eval.evaluate import evaluate_run, safe_filename, stratified_subset
+from vf.eval.evaluate import evaluate_run, safe_filename, score_df, stratified_subset
 from vf.eval.robustness import Transform, default_suite
 from vf.inference import RunArtifacts, Scorer
 from vf.models.wavlm import DEFAULT_REVISION
@@ -116,6 +117,7 @@ def pilot(r: RealRun, n_clips: int = 3000, n_score: int = 200) -> Path:
     save_split(small, SplitMeta("pilot", "pilot", 0, split_hash(small), {"n_clips": n_clips}), splits_dir)
 
     rows = []
+    clips = stratified_subset(small[small["split"] == "val"], n_score)
     runs_dir = f"paths.runs_dir={cfg.paths.runs_dir}-pilot"
     for m in MODELS:
         c = r.config(m, "experiment.split=pilot/pilot", runs_dir)
@@ -126,10 +128,16 @@ def pilot(r: RealRun, n_clips: int = 3000, n_score: int = 200) -> Path:
         total = time.perf_counter() - t0
         run = Path(summary["runs"][0]["run_dir"])
         art = RunArtifacts.load(run)
+        store = WaveStore(small, resolve(c.paths.audio_root), c.audio)  # no disk cache: time decoding too
         t0 = time.perf_counter()
-        scored = evaluate_run(run, "pilot/pilot", "val", n_boot=10, device=r.device, subset=n_score)
+        scorer = Scorer(run, device=r.device)
+        score_df(scorer, clips.iloc[:1], store)  # loads the encoder, which must not count as scoring time
+        load_s = time.perf_counter() - t0
+        t0 = time.perf_counter()
+        score_df(scorer, clips, store)
+        score_s = (time.perf_counter() - t0) / len(clips)
         rows.append({"model": m.name, "train_total_s": total, "epochs": len(art.extra.get("history", [])),
-                     "val_eer": art.val_metrics["val_eer"], "score_s_per_clip": (time.perf_counter() - t0) / scored["n_clips"],
+                     "val_eer": art.val_metrics["val_eer"], "load_s": load_s, "score_s_per_clip": score_s,
                      "peak_gpu_mb": torch.cuda.max_memory_allocated() / 2**20 if r.device.startswith("cuda") else None})
         log.info("pilot %s", rows[-1])
     out = r.out_dir / "pilot.json"
@@ -142,6 +150,11 @@ def pilot(r: RealRun, n_clips: int = 3000, n_score: int = 200) -> Path:
 def train(r: RealRun) -> Path:
     from vf.train.run import run_experiment
 
+    path = r.out_dir / "selection.json"
+    if any((r.out_dir / "evals").glob("*.json")):
+        _selection(r)
+        log.info("test results exist, so the trained models stay frozen; use a new output folder to retrain")
+        return path
     entries: dict[str, Any] = {}
     for m in MODELS:
         seeds = r.model_seeds(m)
@@ -151,11 +164,7 @@ def train(r: RealRun) -> Path:
                            "runs": {str(s): {"val_eer": a.val_metrics["val_eer"], "split_hash": a.split_hash,
                                              "checkpoint_sha256": a.checkpoint_sha256} for s, a in arts.items()}}
     primary = min(entries, key=lambda n: entries[n]["mean_val_eer"])
-    path = r.out_dir / "selection.json"
-    selection = {"split": r.split, "selected_on": "val", "primary": primary, "models": entries}
-    if path.exists() and _read_json(path) != selection and any((r.out_dir / "evals").glob("*.json")):
-        raise SystemExit("The test set was already evaluated with a different selection. Use a new output folder.")
-    _write_json(path, selection)
+    _write_json(path, {"split": r.split, "selected_on": "val", "primary": primary, "models": entries})
     log.info("primary model (lowest mean dev EER): %s", primary)
     return path
 
@@ -191,18 +200,30 @@ def _scores_path(r: RealRun, m: ModelSpec, seed: int) -> Path:
     return r.out_dir / "scores" / f"{m.name}_s{seed}.parquet"
 
 
+def _eval_path(r: RealRun, m: ModelSpec, seed: int, transform: Transform | None) -> Path:
+    return r.out_dir / "evals" / f"{safe_filename(f'{m.name}_s{seed}_' + (transform.key if transform else 'full'))}.json"
+
+
+def _eval_key(r: RealRun, m: ModelSpec, seed: int, subset: int | None) -> dict[str, Any]:
+    art = RunArtifacts.load(r.run_dir(m, seed))
+    return {"checkpoint_sha256": art.checkpoint_sha256, "split_hash": art.split_hash, "subset": subset, "n_boot": r.n_boot}
+
+
+def _saved(r: RealRun, m: ModelSpec, seed: int, transform: Transform | None = None,
+           subset: int | None = None) -> dict[str, Any] | None:
+    """The finished result for exactly this checkpoint, split and setting, or None."""
+    path = _eval_path(r, m, seed, transform)
+    if not path.exists() or (transform is None and not _scores_path(r, m, seed).exists()):
+        return None
+    done = _read_json(path)
+    return done["result"] if done["key"] == _eval_key(r, m, seed, subset) else None
+
+
 def _evaluate(r: RealRun, m: ModelSpec, seed: int, transform: Transform | None = None,
-              subset: int | None = None) -> dict[str, Any]:
-    run = r.run_dir(m, seed)
-    art = RunArtifacts.load(run)
-    tag = safe_filename(f"{m.name}_s{seed}_{transform.key if transform else 'full'}")
-    path = r.out_dir / "evals" / f"{tag}.json"
-    key = {"checkpoint_sha256": art.checkpoint_sha256, "split_hash": art.split_hash, "subset": subset, "n_boot": r.n_boot}
-    scores = _scores_path(r, m, seed)
-    if path.exists() and (transform is not None or scores.exists()):
-        done = _read_json(path)
-        if done["key"] == key:
-            return done["result"]
+              subset: int | None = None) -> None:
+    if _saved(r, m, seed, transform, subset) is not None:
+        return
+    run, path, scores = r.run_dir(m, seed), _eval_path(r, m, seed, transform), _scores_path(r, m, seed)
     t0 = time.perf_counter()
     with _unlocked():
         res = evaluate_run(run, r.split, "test", transform, r.n_boot, allow_repeat=True, device=r.device, subset=subset,
@@ -212,9 +233,8 @@ def _evaluate(r: RealRun, m: ModelSpec, seed: int, transform: Transform | None =
         scores.parent.mkdir(parents=True, exist_ok=True)
         clip_scores.to_parquet(scores)
     res["run"] = run.name
-    _write_json(path, {"key": key, "result": res})
-    log.info("%s: EER %.4f in %.0f s", tag, res["slices"]["all_core"]["eer"], time.perf_counter() - t0)
-    return _read_json(path)["result"]
+    _write_json(path, {"key": _eval_key(r, m, seed, subset), "result": res})
+    log.info("%s: EER %.4f in %.0f s", path.stem, res["slices"]["all_core"]["eer"], time.perf_counter() - t0)
 
 
 def evaluate(r: RealRun) -> None:
@@ -245,7 +265,7 @@ def _fusion_tests(r: RealRun, sel: dict[str, Any]) -> list[dict[str, Any]]:
         a = pd.read_parquet(_scores_path(r, by_name[ref], s)).set_index("audio_id")
         b = pd.read_parquet(_scores_path(r, by_name["fusion_concat"], s)).set_index("audio_id").loc[a.index]
         t = paired_bootstrap(lambda p, y: eer(p, y)[0], a["p"].to_numpy(), b["p"].to_numpy(), a["label"].to_numpy(),
-                             r.n_boot, seed=s)
+                             r.n_boot, seed=s, groups=a["speaker_id"].to_numpy())
         rows.append({"seed": s, "fusion vs": by_name[ref].label, "delta_eer": round(t["delta"], 4),
                      "ci_lo": round(t["ci_lo"], 4), "ci_hi": round(t["ci_hi"], 4), "p_bootstrap": round(t["p_value"], 4)})
     return rows
@@ -256,14 +276,13 @@ def report(r: RealRun) -> Path:
     from vf.reproduce import _row
 
     sel = _selection(r)
-    missing = [m.name for m in MODELS for s in r.model_seeds(m) if not _scores_path(r, m, s).exists()]
-    if missing:
-        raise SystemExit(f"Run the evaluate stage first. Missing: {sorted(set(missing))}")
     rows, attacks = [], []
     n_test = 0
     for m in MODELS:
         for s in r.model_seeds(m):
-            res = _evaluate(r, m, s)
+            res = _saved(r, m, s)
+            if res is None:
+                raise SystemExit(f"Run the evaluate stage first: no matching result for {m.name} seed {s}.")
             n_test = res["n_clips"]
             rows.append(_row(m.label, s, res))
             attacks += [{"attack": g["generator_id"], "family": g["family"], "model": m.label, "eer": g["eer"]}
@@ -277,14 +296,17 @@ def report(r: RealRun) -> Path:
     tests = _fusion_tests(r, sel)
 
     rob_rows = []
-    for m in MODELS:
-        for t in default_suite() if m.neural else []:
-            if (r.out_dir / "evals" / f"{safe_filename(f'{m.name}_s{r.seeds[0]}_{t.key}')}.json").exists():
-                res = _evaluate(r, m, r.seeds[0], t, r.subset)
-                s_ = res["slices"]["all_core"]
-                rob_rows.append({"model": m.label, "category": t.category, "transform": t.name, "param": t.param,
-                                 "n": res["n_clips"], "eer": s_["eer"], "ci_lo": s_["eer_ci"]["ci_lo"],
-                                 "ci_hi": s_["eer_ci"]["ci_hi"]})
+    conditions = [(m, t) for m in MODELS if m.neural for t in default_suite()]
+    if any(_eval_path(r, m, r.seeds[0], t).exists() for m, t in conditions):
+        for m, t in conditions:
+            res = _saved(r, m, r.seeds[0], t, r.subset)
+            if res is None:
+                raise SystemExit(f"Finish the robustness stage with --subset {r.subset}: no matching result for "
+                                 f"{m.name}, {t.key}.")
+            s_ = res["slices"]["all_core"]
+            rob_rows.append({"model": m.label, "category": t.category, "transform": t.name, "param": t.param,
+                             "n": res["n_clips"], "eer": s_["eer"], "ci_lo": s_["eer_ci"]["ci_lo"],
+                             "ci_hi": s_["eer_ci"]["ci_hi"]})
     labels = {m.name: m.label for m in MODELS}
     md = [f"# VoiceForensics results: {r.dataset}", "",
           f"Split `{r.split}`, {n_test:,} test clips. Seeds: {list(r.seeds)} for neural models, {r.seeds[0]} for logistic "
