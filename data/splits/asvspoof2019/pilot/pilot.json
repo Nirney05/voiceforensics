@@ -1,0 +1,11 @@
+{
+  "counts": {},
+  "fold": "pilot",
+  "held_out_families": [],
+  "params": {
+    "n_clips": 3000
+  },
+  "scheme": "pilot",
+  "seed": 0,
+  "split_hash": "8a5c076ff59ca9d7dc0f9d4a673a5ca5533f491ef8ac0ed3dc8e089f564becda"
+}

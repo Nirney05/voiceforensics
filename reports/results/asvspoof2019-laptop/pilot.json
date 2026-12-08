@@ -1,0 +1,47 @@
+{
+  "n_clips": 3000,
+  "full_clips": {
+    "test": 71237,
+    "train": 25380,
+    "val": 24844
+  },
+  "device": "cuda",
+  "models": [
+    {
+      "model": "lr_lfcc",
+      "train_total_s": 133.67920379992574,
+      "epochs": 0,
+      "val_eer": 0.16066066066066065,
+      "load_s": 0.019361400045454502,
+      "score_s_per_clip": 0.008300950499833561,
+      "peak_gpu_mb": 0.0
+    },
+    {
+      "model": "lfcc_lcnn",
+      "train_total_s": 289.4684666999383,
+      "epochs": 23,
+      "val_eer": 0.02631578947368421,
+      "load_s": 0.07605979999061674,
+      "score_s_per_clip": 0.013396269000368192,
+      "peak_gpu_mb": 569.28125
+    },
+    {
+      "model": "wavlm_frozen_mlp",
+      "train_total_s": 271.3326003999682,
+      "epochs": 11,
+      "val_eer": 0.013157894736842105,
+      "load_s": 1.1530803999630734,
+      "score_s_per_clip": 0.03993478249991313,
+      "peak_gpu_mb": 565.58203125
+    },
+    {
+      "model": "fusion_concat",
+      "train_total_s": 331.0246190999169,
+      "epochs": 24,
+      "val_eer": 0.007507507507507505,
+      "load_s": 0.9561499999836087,
+      "score_s_per_clip": 0.04755122450005729,
+      "peak_gpu_mb": 936.98876953125
+    }
+  ]
+}
