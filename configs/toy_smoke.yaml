@@ -1,0 +1,7 @@
+# Overrides that make the toy pipeline finish in minutes on 2 CPUs. NOT the protocol settings.
+# The WavLM branch uses a RANDOM-INIT tiny encoder here because pretrained weights cannot be fetched
+# offline; it exercises the code path only and says nothing about WavLM.
+inherits: [configs/data/toy.yaml]
+train: {epochs: 12, early_stop_patience: 4, batch_size: 16, seeds: [1, 2, 3]}
+eval: {bootstrap: 300}
+abstention: {min_support: 5}

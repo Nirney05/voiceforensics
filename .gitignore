@@ -1,0 +1,31 @@
+# Audio never goes into git (rule 9). Manifests and split files DO (they are the reproducible protocol).
+data/raw/
+data/manifests/*.corrupt.csv
+cache/
+# Only the three small toy bundles named in models/registry.yaml are versioned.
+runs/*
+!runs/EXP-001/
+!runs/EXP-010/
+!runs/EXP-011/
+runs/EXP-0*/*
+!runs/EXP-001/lfcc_lcnn/
+!runs/EXP-010/svm_lfcc/
+!runs/EXP-011/cnn_logmel/
+runs/EXP-0*/*/*
+!runs/EXP-0*/*/seed1/
+var/
+logs/
+*.db
+reports/locked/outputs/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+.env
+.env.*
+!.env.example
+node_modules/
+.next/

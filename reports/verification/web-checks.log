@@ -1,0 +1,46 @@
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 393 packages in 43s
+
+> voiceforensics-web@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> voiceforensics-web@0.1.0 lint
+> eslint .
+
+
+> voiceforensics-web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.mjs took 33ms
+- Experiments (use with caution):
+  · proxyClientMaxBodySize: 22020096
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 18.1s
+  Running TypeScript ...
+  Finished TypeScript in 9.7s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/5) ...
+  Generating static pages using 1 worker (1/5) 
+  Generating static pages using 1 worker (2/5) 
+  Generating static pages using 1 worker (3/5) 
+✓ Generating static pages using 1 worker (5/5) in 453ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /analysis/[id]
+├ ○ /models
+├ ƒ /robustness/[audioId]
+└ ○ /upload
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

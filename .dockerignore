@@ -1,0 +1,11 @@
+*
+!requirements.lock
+!pyproject.toml
+!README.md
+!src/
+!configs/
+!data/
+data/*
+!data/license_log.yaml
+**/__pycache__/
+**/*.egg-info/

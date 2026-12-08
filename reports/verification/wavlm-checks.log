@@ -1,0 +1,4 @@
+Loading weights:   0%|          | 0/248 [00:00<?, ?it/s]Loading weights: 100%|██████████| 248/248 [00:00<00:00, 5134.75it/s]
+WavLM Base Plus revision 4c66d4806a428f2e922ccfa1a962776e232d487b
+Frozen encoder: 94,381,936 parameters, pooled shape (2, 13, 768), two four-second toy waveforms in 3,530 ms on CPU.
+Classifier step passed with finite loss and updates confined to the head.

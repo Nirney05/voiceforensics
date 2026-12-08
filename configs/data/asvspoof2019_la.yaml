@@ -1,0 +1,9 @@
+# ASVspoof 2019 LA. Download LA.zip yourself from Edinburgh DataShare (ODC-By 1.0); see data/README.md.
+paths:
+  audio_root: data/raw/LA          # contains ASVspoof2019_LA_{train,dev,eval}/ and ASVspoof2019_LA_cm_protocols/
+  manifest: data/manifests/asvspoof2019_la.parquet
+  runs_dir: runs/research/asvspoof2019
+  registry: reports/registry/asvspoof2019.jsonl
+data:
+  builder: asvspoof2019_la
+  asv_scores_dir: data/raw/LA/ASVspoof2019_LA_asv_scores   # needed for min t-DCF

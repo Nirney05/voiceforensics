@@ -1,0 +1,4 @@
+audio_id_a,audio_id_b,ber,offset_frames
+dup_exact,spk00_g00,0.0,0
+dup_near,spk00_g01,0.20378664495114007,0
+dup_exact,dup_exact,0.0,-64

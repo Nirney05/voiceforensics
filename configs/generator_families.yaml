@@ -1,0 +1,41 @@
+# Generator -> family / attack-type mapping. Families are grouped by WAVEFORM GENERATOR, which is
+# the property most CMs latch onto, so holding out a family removes that artefact class entirely.
+#
+# Sources checked (see reports/literature.md):
+#   [DB]  Wang et al., "ASVspoof 2019: a large-scale public database...", CSL 2020 (arXiv 1911.01601)
+#   [SIL] "The Impact of Silence on Speech Anti-Spoofing" (arXiv 2309.11827), Table I (generator column)
+#   [XAI] "An explainability study of the CQCC countermeasure" (arXiv 2004.06422), Table 3
+#   [BUT] BUT-Omilia ASVspoof 2019 submission (arXiv 1907.12908), waveform-generator grouping
+# verified: true  -> the generator column was read in at least one source above.
+# verified: false -> taken from the grouping in [BUT] only or recalled; CHECK against [DB] Table before
+#                    publishing any per-family number.  vf warns when unverified entries are used.
+
+asvspoof2019_la:
+  A01: {family: neural_waveform,        attack_type: tts,    generator: "AR RNN + WaveNet",          verified: true}
+  A02: {family: source_filter_vocoder,  attack_type: tts,    generator: "AR RNN + WORLD",            verified: true}
+  A03: {family: source_filter_vocoder,  attack_type: tts,    generator: "FF NN + WORLD",             verified: true}
+  A04: {family: waveform_concatenation, attack_type: tts,    generator: "CART + waveform concat",    verified: true}
+  A05: {family: source_filter_vocoder,  attack_type: vc,     generator: "VAE + WORLD",               verified: true}
+  A06: {family: spectral_filtering,     attack_type: vc,     generator: "GMM-UBM + spectral filtering (same algorithm as A19 per [DB])", verified: true}
+  A07: {family: source_filter_vocoder,  attack_type: tts,    generator: "RNN + WORLD",               verified: true}
+  A08: {family: neural_waveform,        attack_type: tts,    generator: "neural waveform ([BUT] grouping)", verified: false}
+  A09: {family: source_filter_vocoder,  attack_type: tts,    generator: "vocoder ([BUT] grouping)",  verified: false}
+  A10: {family: neural_waveform,        attack_type: tts,    generator: "neural waveform ([BUT] grouping)", verified: false}
+  A11: {family: spectral_inversion,     attack_type: tts,    generator: "Griffin-Lim (recalled, not seen in sources)", verified: false}
+  A12: {family: neural_waveform,        attack_type: tts,    generator: "RNN + WaveNet",             verified: true}
+  A13: {family: waveform_filtering,     attack_type: tts_vc, generator: "TTS + VC, waveform filtering ([XAI]); [SIL] says spectral filtering", verified: true}
+  A14: {family: source_filter_vocoder,  attack_type: tts_vc, generator: "RNN + STRAIGHT",            verified: true}
+  A15: {family: neural_waveform,        attack_type: tts_vc, generator: "RNN + WaveNet",             verified: true}
+  A16: {family: waveform_concatenation, attack_type: tts,    generator: "CART + waveform concat (= A04)", verified: true}
+  A17: {family: waveform_filtering,     attack_type: vc,     generator: "VAE + waveform filtering",  verified: true}
+  A18: {family: source_filter_vocoder,  attack_type: vc,     generator: "linear (i-vector/PLDA) + MFCC vocoder", verified: true}
+  A19: {family: spectral_filtering,     attack_type: vc,     generator: "GMM-UBM + spectral filtering (= A06)", verified: true}
+
+# Families present in the LA 2019 train/dev partitions (A01-A06) -> usable for held-out rotations.
+asvspoof2019_la_train_families: [neural_waveform, source_filter_vocoder, waveform_concatenation, spectral_filtering]
+
+toy:
+  gen_griffinlim: {family: spectral_inversion, attack_type: tts, generator: "toy Griffin-Lim resynthesis", verified: true}
+  gen_lpc:        {family: source_filter_vocoder, attack_type: tts, generator: "toy LPC source-filter resynthesis", verified: true}
+  gen_upsample:   {family: neural_waveform, attack_type: tts, generator: "toy band-limited + imaging upsampler", verified: true}
+  gen_warp:       {family: spectral_filtering, attack_type: vc, generator: "toy spectral-envelope warping", verified: true}

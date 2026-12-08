@@ -1,0 +1,4 @@
+model:
+  name: cnn
+  feature: logmel
+  params: {channels: [32, 64, 128], dropout: 0.3}

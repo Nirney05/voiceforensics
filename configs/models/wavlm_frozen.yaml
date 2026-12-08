@@ -1,0 +1,9 @@
+# Frozen WavLM embeddings (cached, mean-pooled per layer) + MLP head. Layer study: params.mode in
+# {last, weighted, select (with params.select: [3,4,5,6])}.
+model:
+  name: wavlm_head
+  ssl_checkpoint: microsoft/wavlm-base-plus
+  ssl_revision: null      # pin a commit hash before reporting
+  params: {mode: weighted, hidden: 256, dropout: 0.2}
+train:
+  lr_head: 1.0e-3

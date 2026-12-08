@@ -1,0 +1,10 @@
+# Experiment registry (Part D). Every run logged to reports/registry/experiments.jsonl carries one of these ids.
+EXP-001: LFCC-LCNN baseline
+EXP-002: Frozen WavLM embeddings + MLP
+EXP-003: Dual-branch concatenation
+EXP-004: Late fusion
+EXP-005: Robustness and held-out-generator evaluation
+EXP-010: Classical baselines (LR / RF / SVM on MFCC, LFCC, CQCC)
+EXP-011: Spectrogram CNN baseline
+EXP-012: RawNet2 (extension)
+EXP-020: Gated / attention fusion (ablation E)

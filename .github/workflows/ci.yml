@@ -1,0 +1,86 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.lock && pip install --no-deps -e .
+      - run: ruff check src tests scripts
+      - run: mypy
+      - name: unit tests
+        run: pytest -m "not slow"
+      - name: leakage tests on the toy corpus (splits must be leakage-free)
+        run: make toy-manifest leakage
+      - name: integration + API contract tests
+        run: pytest -m slow
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: web}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    env:
+      VF_DATABASE_URL: postgresql+psycopg://vf:vf@localhost:5432/vf
+      VF_STORAGE_DIR: /tmp/vf-ci-audio
+      VF_EMBEDDED_WORKER: "0"
+      VF_AUTO_MIGRATE: "0"
+      VF_ALLOWED_ORIGINS: http://127.0.0.1:3000
+      VF_API_BASE: http://127.0.0.1:8000
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vf
+          POSTGRES_PASSWORD: vf
+          POSTGRES_DB: vf
+        ports: [5432:5432]
+        options: --health-cmd "pg_isready -U vf" --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.lock && pip install --no-deps -e . && pip install playwright==1.62.0
+      - run: playwright install --with-deps chromium
+      - run: npm ci --prefix web
+      - run: make api-contract && git diff --exit-code -- web/lib/contract.ts
+      - run: npm audit --prefix web --omit=dev --audit-level=high
+      - run: npm run build --prefix web
+      - name: PostgreSQL and Chromium smoke
+        run: |
+          export VF_ENCRYPTION_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+          vf migrate
+          vf worker --poll 0.3 > /tmp/vf-worker.log 2>&1 &
+          worker_pid=$!
+          vf serve --port 8000 > /tmp/vf-api.log 2>&1 &
+          api_pid=$!
+          mkdir -p web/.next/standalone/.next/static
+          cp -a web/.next/static/. web/.next/standalone/.next/static/
+          cp -a web/public web/.next/standalone/
+          HOSTNAME=127.0.0.1 node web/.next/standalone/server.js > /tmp/vf-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$worker_pid" "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3000/api/v1/ready > /tmp/vf-ready.json; then break; fi
+            sleep 1
+          done
+          test -s /tmp/vf-ready.json
+          python scripts/browser_smoke.py --base http://127.0.0.1:3000

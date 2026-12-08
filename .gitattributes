@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Model bundles are verified by SHA-256, so Git must never convert their line endings.
+runs/** -text
+*.joblib binary
+*.pt binary
+*.parquet binary

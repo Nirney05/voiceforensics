@@ -1,0 +1,49 @@
+# Local stack: PostgreSQL + API + queue worker + web. TLS terminates at your reverse proxy in production
+# (encryption in transit); audio at rest is Fernet-encrypted with VF_ENCRYPTION_KEY.
+# Before `docker compose up`, set VF_ENCRYPTION_KEY
+# (python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())").
+x-api-env: &api-env
+  VF_DATABASE_URL: postgresql+psycopg://vf:vf@db:5432/vf
+  VF_STORAGE_DIR: /app/var/audio
+  VF_ENCRYPTION_KEY: ${VF_ENCRYPTION_KEY:?set VF_ENCRYPTION_KEY}
+  VF_PROFILE: ${VF_PROFILE:-demo}
+  VF_MODEL_REGISTRY: ${VF_MODEL_REGISTRY:-models/registry.yaml}
+  VF_SECURE_COOKIES: ${VF_SECURE_COOKIES:-0}
+  VF_ALLOWED_ORIGINS: ${VF_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+  VF_AUTO_MIGRATE: "0"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: vf, POSTGRES_PASSWORD: vf, POSTGRES_DB: vf}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U vf"], interval: 5s, retries: 10}
+
+  api:
+    build: .
+    environment: {<<: *api-env, VF_EMBEDDED_WORKER: "0"}
+    volumes: [audio:/app/var/audio, ./models:/app/models:ro, ./runs:/app/runs:ro]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    init: true
+
+  migrate:
+    build: .
+    command: ["vf", "migrate"]
+    environment: {<<: *api-env, VF_EMBEDDED_WORKER: "0"}
+    depends_on: {db: {condition: service_healthy}}
+
+  worker:
+    build: .
+    command: ["vf", "worker", "--poll", "0.5"]
+    environment: {<<: *api-env}
+    volumes: [audio:/app/var/audio, ./models:/app/models:ro, ./runs:/app/runs:ro]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    init: true
+
+  web:
+    build: {context: ./web}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: {api: {condition: service_healthy}}
+
+volumes: {pgdata: {}, audio: {}}

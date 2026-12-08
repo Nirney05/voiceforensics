@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "test": {
+      "0": 16,
+      "1": 16
+    },
+    "train": {
+      "0": 67,
+      "1": 48
+    },
+    "unused": {
+      "1": 20
+    },
+    "val": {
+      "0": 16,
+      "1": 12
+    }
+  },
+  "fold": "holdout-spectral_inversion",
+  "held_out_families": [
+    "spectral_inversion"
+  ],
+  "params": {
+    "ratios": [
+      0.7,
+      0.15,
+      0.15
+    ]
+  },
+  "scheme": "unseen_gen",
+  "seed": 0,
+  "split_hash": "2ca87276ae087dda9a7ddfe8e7e61f27de144e3e320f53cbbbf646568f7e6f6e"
+}

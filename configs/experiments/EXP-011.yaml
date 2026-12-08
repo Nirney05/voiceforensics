@@ -1,0 +1,2 @@
+inherits: [configs/models/cnn.yaml]
+experiment: {id: EXP-011, name: cnn_logmel, split: speaker/default}

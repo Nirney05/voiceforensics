@@ -1,0 +1,1 @@
+Retention expiry hid robustness while the page was open, blocked the API job, and removed the stored recording.

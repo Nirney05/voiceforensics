@@ -1,0 +1,2 @@
+inherits: [configs/models/classical.yaml]
+experiment: {id: EXP-010, name: svm_lfcc, split: speaker/default}

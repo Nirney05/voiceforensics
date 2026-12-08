@@ -1,0 +1,6 @@
+# Extension only (risk register: scope creep). Prefer the organisers' reference implementation.
+model:
+  name: rawnet2
+  params: {}
+train:
+  batch_size: 16
