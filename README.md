@@ -9,6 +9,8 @@ conversion). It answers *likely genuine*, *likely synthetic* or *inconclusive*, 
 > They show that the pipeline and app work, so don't rely on them for real recordings. Training on real speech
 > (ASVspoof 2019 LA) is prepared, and **those results are still to come**.
 
+Created and led by **[Nirney](https://github.com/Nirney05)**.
+
 It cannot prove authenticity, identify speakers, or serve as legal evidence on its own.
 
 ## What it does
@@ -117,6 +119,10 @@ tests/              unit, leakage, integration and API contract tests
 - Every run records seed, split hash, preprocessing version, config hash, commit, hardware and checkpoint hash.
 - API responses use the three neutral states only and always carry the disclaimer; logs never contain request
   bodies; stored audio is encrypted and never served back.
+
+## Team
+
+- **[Nirney](https://github.com/Nirney05)**: creator and project lead
 
 ## More detail
 
