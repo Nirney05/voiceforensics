@@ -423,7 +423,7 @@ def reproduce(profile: str = "toy", seeds: list[int] | None = None, resume: bool
           "Worst false rejects:", "", report.markdown_table(ea["false_rejects"].round(4)) if len(ea["false_rejects"]) else "none",
           "", "## 9. Data audit", "", f"Shortcut probe EER: {R['audit']['shortcut_probe']['eer']:.3f}. "
           f"Flags: {[f['message'] for f in R['audit']['findings']]}", ""]
-    (out / "headline.md").write_text("\n".join(md))
+    (out / "headline.md").write_text("\n".join(md), encoding="utf-8")
     (out / "results.json").write_text(json.dumps(R, indent=2, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
     base_tab.to_csv(out / "baselines.csv", index=False)
     abl_tab.to_csv(out / "ablation.csv", index=False)
@@ -505,7 +505,7 @@ def register_demo_models(cfg: Config, profile: str, seed: int) -> None:
         run = _run_dir(cfg, exp, name, seed)
         artifact = RunArtifacts.load(run)
         entries.append({"name": name, "version": f"{profile}-{exp}-seed{seed}",
-                        "run_dir": str(run.relative_to(resolve("."))), "primary": primary,
+                        "run_dir": run.relative_to(resolve(".")).as_posix(), "primary": primary,
                         "scope": scope, "checkpoint_sha256": artifact.checkpoint_sha256,
                         "run_sha256": sha256_file(run / "run.json"),
                         "trained_on": f"{profile} ({cfg.experiment.split})",

@@ -7,6 +7,7 @@ the TestGuard, which logs access and refuses silent re-runs.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,25 @@ from vf.eval.abstention import coverage_risk, operating_point
 from vf.eval.robustness import Transform
 from vf.eval.stats import bootstrap_ci
 from vf.inference import Scorer
+
+
+def safe_filename(name: str) -> str:
+    """Replace characters that Windows rejects in file names, such as the '>' in `resample_chain:11025->44100`."""
+    return re.sub(r'[<>:"/\\|?*]', "_", name)
+
+
+def stratified_subset(df: pd.DataFrame, n: int, seed: int = 0) -> pd.DataFrame:
+    """Fixed subset of about n clips that keeps each generator's share (genuine clips count as one group).
+
+    Every group keeps at least one clip. Rows are sorted first, so the choice does not depend on file order."""
+    if n <= 0:
+        raise ValueError("subset size must be positive")
+    if n >= len(df):
+        return df
+    ordered = df.sort_values("audio_id")
+    parts = [g.sample(n=max(1, round(n * len(g) / len(df))), random_state=seed)
+             for _, g in ordered.groupby("generator_id", sort=True)]
+    return pd.concat(parts).sort_values("audio_id")
 
 
 def score_df(scorer: Scorer, df: pd.DataFrame, store: WaveStore, transform: Transform | None = None) -> pd.DataFrame:
@@ -78,19 +98,24 @@ def slices(scores: pd.DataFrame, held_out: list[str]) -> dict[str, pd.DataFrame]
 
 def evaluate_run(run_dir: str | Path, split_name: str, target: str, transform: Transform | None = None,
                  n_boot: int = 1000, allow_repeat: bool = False, reason: str = "", out_dir: str | Path | None = None,
-                 store: WaveStore | None = None) -> dict[str, Any]:
-    scorer = Scorer(run_dir)
+                 store: WaveStore | None = None, device: str = "cpu", subset: int | None = None,
+                 subset_seed: int = 0) -> dict[str, Any]:
+    scorer = Scorer(run_dir, device=device)
     cfg = scorer.cfg
     df, meta = load_split(resolve(cfg.paths.splits_dir), split_name)
     guard = TestGuard(resolve(cfg.paths.locked_dir))
+    subset_key = f"|subset={subset}:{subset_seed}" if subset else ""
     part = guard.select(df, target, "evaluate", model_id=f"{scorer.art.name}/seed{scorer.art.seed}",
-                        checkpoint_sha=scorer.art.checkpoint_sha256 + (f"|{transform.key}" if transform else ""),
+                        checkpoint_sha=scorer.art.checkpoint_sha256 + (f"|{transform.key}" if transform else "") + subset_key,
                         split_hash=meta.split_hash, allow_repeat=allow_repeat, reason=reason)
+    if subset:
+        part = stratified_subset(part, subset, subset_seed)
     store = store or WaveStore(part, resolve(cfg.paths.audio_root), cfg.audio, resolve("cache/waves"))
     store.add(part)
     scores = score_df(scorer, part, store, transform)
     res: dict[str, Any] = {"run": str(run_dir), "split": split_name, "target": target, "split_hash": meta.split_hash,
                            "transform": transform.key if transform else "clean", "threshold_source": "validation",
+                           "n_clips": len(part), "subset": {"size": subset, "seed": subset_seed} if subset else None,
                            "slices": {}}
     for k, s in slices(scores, meta.held_out_families).items():
         res["slices"][k] = metric_block(s, scorer, n_boot)
@@ -98,7 +123,8 @@ def evaluate_run(run_dir: str | Path, split_name: str, target: str, transform: T
     if out_dir:
         o = Path(out_dir)
         o.mkdir(parents=True, exist_ok=True)
-        tag = f"{scorer.art.name}_s{scorer.art.seed}_{target}_{res['transform'].replace(':', '_').replace('/', '_')}"
+        tag = safe_filename(f"{scorer.art.name}_s{scorer.art.seed}_{target}_{res['transform']}"
+                            + (f"_sub{subset}-{subset_seed}" if subset else ""))
         scores.to_parquet(o / f"{tag}.scores.parquet")
         (o / f"{tag}.json").write_text(json.dumps(res, indent=2, default=float))
     res["_scores"] = scores

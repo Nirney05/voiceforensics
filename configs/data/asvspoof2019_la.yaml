@@ -2,6 +2,7 @@
 paths:
   audio_root: data/raw/LA          # contains ASVspoof2019_LA_{train,dev,eval}/ and ASVspoof2019_LA_cm_protocols/
   manifest: data/manifests/asvspoof2019_la.parquet
+  splits_dir: data/splits/asvspoof2019   # kept apart from the toy splits, which reuse the same fold names
   runs_dir: runs/research/asvspoof2019
   registry: reports/registry/asvspoof2019.jsonl
 data:

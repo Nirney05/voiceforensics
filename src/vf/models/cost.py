@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import resource
 import statistics
+import sys
 import time
 from collections.abc import Callable
 from typing import Any
@@ -12,6 +12,15 @@ import torch
 from torch import nn
 
 from vf.models.registry import count_params
+
+
+def _peak_rss_mb() -> float | None:
+    """Peak resident memory of this process, or None where the `resource` module does not exist (Windows)."""
+    if sys.platform == "win32":
+        return None
+    import resource
+
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
 
 
 def flops(model: nn.Module, *inputs: torch.Tensor) -> int | None:
@@ -46,10 +55,11 @@ def profile(model: nn.Module, make_inputs: Callable[[str], tuple[torch.Tensor, .
     model = model.eval()
     cpu_in = make_inputs("cpu")
     out["flops"] = flops(model, *cpu_in)
-    rss0 = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    rss0 = _peak_rss_mb()
     with torch.no_grad():
         out["cpu"] = latency_ms(lambda: model(*cpu_in), runs=runs)
-    out["cpu"]["peak_rss_delta_mb_approx"] = (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - rss0) / 1024
+    rss1 = _peak_rss_mb()
+    out["cpu"]["peak_rss_delta_mb_approx"] = None if rss0 is None or rss1 is None else rss1 - rss0
     if torch.cuda.is_available():
         m = model.to("cuda")
         gin = make_inputs("cuda")

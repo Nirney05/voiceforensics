@@ -45,7 +45,7 @@ def _encoder(model_cfg: dict[str, Any]) -> Any:
 
 
 class Prepared:
-    def __init__(self, cfg: Config):
+    def __init__(self, cfg: Config, device: str = "cpu"):
         self.cfg = cfg
         guard = TestGuard(resolve(cfg.paths.locked_dir))
         self.df, self.meta = load_split(resolve(cfg.paths.splits_dir), cfg.experiment.split)
@@ -66,7 +66,11 @@ class Prepared:
         self.ssl_ck: str | None = None
         if m["name"] in {"wavlm_head", "fusion"}:
             enc, self.ssl_ck = _encoder(m)
-            self.ssl_cache = build_ssl_cache(both, self.store, cfg.audio, enc, resolve(cfg.paths.feature_cache))
+            self.ssl_cache = build_ssl_cache(both, self.store, cfg.audio, enc, resolve(cfg.paths.feature_cache),
+                                             device=device)
+            del enc  # free GPU memory before the classifier trains
+            if device.startswith("cuda"):
+                torch.cuda.empty_cache()
             sample = self.ssl_cache.get(both["audio_id"].iloc[0])[0]
             self.ssl_shape = (int(sample.shape[1]), int(sample.shape[2]))
 
@@ -87,7 +91,7 @@ def run_experiment(cfg: Config, seeds: list[int] | None = None, device: str | No
     """Train every seed. With resume=True a seed is skipped only if its run.json was produced from the identical
     resolved config AND the identical split hash (anything else retrains)."""
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    prep = Prepared(cfg)
+    prep = Prepared(cfg, device)
     seeds = seeds or cfg.train.seeds
     reg = ExperimentRegistry(resolve(cfg.paths.registry), cfg.tracking.backend, cfg.tracking.mlflow_uri)
     name = cfg.experiment.name

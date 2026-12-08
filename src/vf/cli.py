@@ -204,6 +204,16 @@ def cmd_reproduce(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_real_run(a: argparse.Namespace) -> int:
+    from vf.real_run import STAGES, RealRun
+
+    run = RealRun(seeds=tuple(a.seeds), subset=a.subset)
+    for stage in a.stage:
+        log.info("== real-run stage: %s (%s)", stage, run.device)
+        STAGES[stage](run)
+    return 0
+
+
 def cmd_serve(a: argparse.Namespace) -> int:
     import uvicorn
 
@@ -304,6 +314,13 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--seeds", type=int, nargs="+", default=None)
     s.add_argument("--resume", action="store_true", help="reuse runs whose config and split hash are unchanged")
     s.set_defaults(fn=cmd_reproduce)
+
+    s = sub.add_parser("real-run", help="laptop-sized ASVspoof 2019 LA run (see vf/real_run.py)")
+    s.add_argument("--stage", nargs="+", required=True,
+                   choices=["pilot", "train", "evaluate", "robustness", "report", "register"])
+    s.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
+    s.add_argument("--subset", type=int, default=2000, help="test clips used by the robustness stage")
+    s.set_defaults(fn=cmd_real_run)
 
     s = sub.add_parser("serve")
     s.add_argument("--host", default="127.0.0.1")
