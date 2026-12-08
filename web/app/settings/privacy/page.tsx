@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAudioStore } from "@/components/AudioStore";
-import { Card, ErrorBox } from "@/components/ui";
+import { ErrorBox, Loading } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-import { errorMessage } from "@/lib/presentation";
+import { errorMessage, when } from "@/lib/presentation";
 import type { SessionInfo } from "@/lib/types";
 
 export default function Privacy() {
@@ -44,42 +44,44 @@ export default function Privacy() {
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="screen-title">Privacy settings</h1>
-        <p className="screen-intro">Manage your browser session and decide when to remove recordings and results.</p>
+    <>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">Privacy</h1>
+          <p className="page-intro">There are no accounts. Your recordings and results belong to this browser session, and ending it deletes them.</p>
+        </div>
       </header>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Browser session">
-          {loading ? <p role="status" className="text-sm text-slate-500">Checking session…</p> : (
-            <div className="space-y-3 text-sm">
-              {session ? (
-                <>
-                  <p>This session expires {new Date(session.expires_at).toLocaleString()}.</p>
-                  {confirm ? (
-                    <div className="space-y-3 border-t border-slate-200 pt-3">
-                      <p>Ending this session immediately removes access and schedules its recordings and results for deletion. Export any reports you want to keep first.</p>
-                      <div className="flex flex-wrap gap-2">
-                        <button type="button" disabled={busy} className="secondary-action text-synthetic" onClick={endSession}>{busy ? "Ending…" : "Delete session data"}</button>
-                        <button type="button" disabled={busy} className="secondary-action" onClick={() => setConfirm(false)}>Keep session</button>
-                      </div>
-                    </div>
-                  ) : <button type="button" className="secondary-action" onClick={() => setConfirm(true)}>End session</button>}
-                </>
-              ) : <p role="status">{ended ? "Session ended. Its server data is scheduled for deletion." : "There is no active session in this browser."}</p>}
+      <div className="two-col">
+        <section>
+          <h2 className="section-title mb-4">This session</h2>
+          {loading && <Loading label="Checking your session" rows={1} />}
+          {!loading && session && (
+            <div className="space-y-4">
+              <p className="text-ink-2">Active until {when(session.expires_at)}.</p>
+              {confirm ? (
+                <div className="space-y-4">
+                  <p>You’ll lose access to all your recordings and results straight away, and they’ll be deleted from the server. Export any reports you want to keep first.</p>
+                  <div className="flex flex-wrap gap-3">
+                    <button type="button" disabled={busy} className="btn btn-danger" onClick={endSession}>{busy ? "Deleting…" : "Delete session data"}</button>
+                    <button type="button" disabled={busy} className="btn btn-quiet" onClick={() => setConfirm(false)}>Keep session</button>
+                  </div>
+                </div>
+              ) : <button type="button" className="btn btn-danger" onClick={() => setConfirm(true)}>End session</button>}
             </div>
           )}
-          {error && <div className="mt-3"><ErrorBox message={error} /></div>}
-        </Card>
-        <Card title="Recordings and derived results">
-          <dl className="space-y-3 text-sm">
-            <div><dt className="font-semibold">Recording storage</dt><dd className="text-slate-600">Uploads are encrypted at rest. Temporary recordings are removed after processing, or after a short enqueue window if unused.</dd></div>
-            <div><dt className="font-semibold">Retention and deletion</dt><dd className="text-slate-600">Retained recordings expire on the schedule shown in each analysis. Delete audio early or remove individual derived results from the analysis page.</dd></div>
-            <div><dt className="font-semibold">Local playback</dt><dd className="text-slate-600">Playback uses your file in this tab’s memory. Reloading clears that copy. The server never streams your upload back.</dd></div>
+          {!loading && !session && <p role="status" className="text-ink-2">{ended ? "Session ended. Its server data is scheduled for deletion." : "There’s no active session in this browser, so nothing of yours is stored under it. One starts when you upload a recording."}</p>}
+          {error && <div className="mt-4"><ErrorBox message={error} /></div>}
+        </section>
+        <section>
+          <h2 className="section-title mb-4">What happens to your audio</h2>
+          <dl className="rows">
+            <div><dt className="font-semibold">While it’s stored</dt><dd className="text-ink-2">It’s encrypted. Unless you choose to keep it, it’s deleted after the analysis, or shortly after upload if you never start one.</dd></div>
+            <div><dt className="font-semibold">If you keep it</dt><dd className="text-ink-2">It expires at the time shown on the result. You can delete the audio or the result earlier from the same page.</dd></div>
+            <div><dt className="font-semibold">When you play it</dt><dd className="text-ink-2">You hear the copy in your browser tab, which is gone once you reload. The server never sends your audio back.</dd></div>
           </dl>
-          <Link href="/workspace" className="inline-link mt-4 inline-block text-sm">Open workspace</Link>
-        </Card>
+          <p className="mt-5"><Link href="/workspace" className="link">Go to my analyses</Link></p>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

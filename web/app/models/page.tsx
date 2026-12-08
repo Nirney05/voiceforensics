@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { errorMessage } from "@/lib/presentation";
 import { useEffect, useState } from "react";
-import { Card, ErrorBox } from "@/components/ui";
+import { DemoNote, ErrorBox, Loading } from "@/components/ui";
 import { api } from "@/lib/api";
+import { errorMessage, modelAbout, modelLabel } from "@/lib/presentation";
 import type { ModelsOut } from "@/lib/types";
 
 export default function Models() {
@@ -17,32 +17,49 @@ export default function Models() {
     });
     return () => controller.abort();
   }, []);
-  if (error) return <ErrorBox message={error} />;
-  if (!info) return <p role="status" className="text-slate-600">Loading model cards…</p>;
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="screen-title">Model cards</h1>
-        <p className="screen-intro">Training scope, validation metrics and artifact identifiers for the models available to this workspace.</p>
+    <>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">Models</h1>
+          <p className="page-intro">Each model listens for different things, so comparing them says more than any single score. The main model decides the overall answer, unless the models clearly contradict each other.</p>
+        </div>
       </header>
-      {info.models.length === 0 && <ErrorBox message="No models are available." />}
-      {info.models.map((m) => (
-        <Card key={m.name} title={m.name} aside={<span className="font-mono text-xs text-slate-400">{m.version}</span>}>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm md:grid-cols-4">
-            <dt className="text-slate-500">Architecture</dt><dd className="font-mono">{m.architecture}{m.primary ? " (primary)" : ""}</dd>
-            <dt className="text-slate-500">Training data</dt><dd>{m.trained_on || "Unavailable"}</dd>
-            <dt className="text-slate-500">Scope</dt><dd>{m.scope === "demo" ? "Procedural demo" : m.scope}</dd>
-            <dt className="text-slate-500">Domain check</dt><dd>{m.domain_check ? "Artifact loaded" : "Unavailable"}</dd>
-            <dt className="text-slate-500">Validation EER</dt><dd className="font-mono">{typeof m.val_metrics.val_eer === "number" ? `${(m.val_metrics.val_eer * 100).toFixed(1)}%` : "n/a"}</dd>
-            <dt className="text-slate-500">Temperature</dt><dd className="font-mono">{typeof m.calibration.temperature === "number" ? m.calibration.temperature.toFixed(2) : "Unavailable"}</dd>
-          </dl>
-          <details className="mt-3 text-sm"><summary className="cursor-pointer">Bundle SHA-256</summary><code className="break-all text-xs">{m.bundle_hash}</code></details>
-          {m.note && <p className="mt-3 text-xs text-unsure">{m.note}</p>}
-        </Card>
-      ))}
-      <p className="text-xs text-slate-500">
-        Unfamiliar generators and recording conditions can affect estimates. The <Link href="/research" className="inline-link">research page</Link> contains the measured held-out and robustness results.
-      </p>
-    </div>
+      {error && <ErrorBox message={error} />}
+      {!error && !info && <Loading label="Loading models" />}
+      {info?.models.length === 0 && <ErrorBox message="No models are available." />}
+      {info?.models.some((m) => m.scope === "demo") && <div className="mb-8"><DemoNote /></div>}
+      {info && <div className="rows">
+        {info.models.map((m) => (
+          <section key={m.name} className="two-col" style={{ paddingBlock: "1.75rem" }}>
+            <div>
+              <h2 className="section-title">{modelLabel(m.name)}{m.primary && <span className="font-normal text-ink-3"> (main model)</span>}</h2>
+              <p className="mt-1 text-ink-2">{modelAbout(m.name)}</p>
+              {m.note && m.scope !== "demo" && <p className="note mt-3">{m.note}</p>}
+            </div>
+            <div>
+              <dl className="facts">
+                <div><dt>Validation error rate</dt><dd>{typeof m.val_metrics.val_eer === "number" ? `${(m.val_metrics.val_eer * 100).toFixed(1)}%` : "Not available"}</dd></div>
+                <div><dt>Trained on</dt><dd>{m.scope === "demo" ? "Generated test sounds" : m.trained_on || "Not available"}</dd></div>
+                <div><dt>Checks for unfamiliar audio</dt><dd>{m.domain_check ? "Yes" : "No"}</dd></div>
+              </dl>
+              <details className="mt-5">
+                <summary className="small">Technical details</summary>
+                <dl className="facts mt-3">
+                  <div><dt>Name</dt><dd>{m.name}</dd></div>
+                  <div><dt>Version</dt><dd>{m.version}</dd></div>
+                  <div><dt>Architecture</dt><dd>{m.architecture}</dd></div>
+                  <div><dt>Training data</dt><dd>{m.trained_on || "Not available"}</dd></div>
+                  <div><dt>Calibration temperature</dt><dd>{typeof m.calibration.temperature === "number" ? m.calibration.temperature.toFixed(2) : "Not available"}</dd></div>
+                </dl>
+                <p className="small mt-3 text-ink-3">File fingerprint (SHA-256)</p>
+                <code className="break-all">{m.bundle_hash}</code>
+              </details>
+            </div>
+          </section>
+        ))}
+      </div>}
+      <p className="note mt-6">The error rate is measured at the setting where a model wrongly flags genuine audio as often as it misses synthetic audio. Guessing scores 50%. <Link href="/research" className="link">See the full test results</Link></p>
+    </>
   );
 }

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AssessmentBadge, Card, ErrorBox } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { ErrorBox, Scale, Section, Verdict } from "@/components/ui";
 import { api, poll } from "@/lib/api";
 import { downloadJson } from "@/lib/download";
-import { errorMessage, jobStatus } from "@/lib/presentation";
+import { errorMessage, jobStatus, modelLabel, paramLabel, transformLabel } from "@/lib/presentation";
 import type { ModelsOut, RobustnessOut } from "@/lib/types";
 
 export default function RobustnessLab() {
@@ -64,71 +65,68 @@ export default function RobustnessLab() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="screen-title">Robustness lab</h1>
-      <p className="max-w-3xl text-sm text-slate-600">
-        Apply a controlled degradation to your recording and compare the estimate before and after. A large swing means the
-        estimate for this recording is fragile under that condition. The underlying source stays the same.
-        A comparison requires a retained recording. <Link href="/workspace" className="inline-link">Back to workspace</Link>.
-      </p>
-      <Card title="Transform">
-        <div className="flex flex-wrap items-end gap-4 text-sm">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="transform">Transform</label>
-            <select id="transform" value={transform} onChange={(e) => { setTransform(e.target.value); setParam(info?.transforms.find((t) => t.name === e.target.value)?.params[0] ?? ""); }}
-              className="rounded border border-slate-300 px-2 py-1">
-              {info?.transforms.map((t) => <option key={t.name} value={t.name}>{t.name} ({t.category})</option>)}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="parameter">Parameter</label>
-            <select id="parameter" value={param} onChange={(e) => setParam(e.target.value)} className="rounded border border-slate-300 px-2 py-1">
-              {params.map((p) => <option key={p}>{p}</option>)}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="model">Model</label>
-            <select id="model" value={model} onChange={(e) => setModel(e.target.value)} className="rounded border border-slate-300 px-2 py-1">
-              {info?.models.map((m) => <option key={m.name}>{m.name}</option>)}
-            </select>
-          </div>
-          <button type="button" onClick={run} disabled={busy || !transform || !param || !model}
-            className="primary-action">
-            {busy ? "Comparing…" : "Re-run with transform"}
-          </button>
-          {jobId && <button type="button" className="secondary-action" onClick={() => {
-            void api.cancel(jobId).catch((e) => setError(errorMessage(e)));
-          }}>Cancel comparison</button>}
-          {status && <span role="status" className="text-sm text-slate-500">{jobStatus[status]}</span>}
+    <>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">Stress test</h1>
+          <p className="page-intro">Make your recording worse on purpose and see whether the answer holds. If a little noise or compression
+            changes it, don’t put much weight on the original result.</p>
         </div>
-      </Card>
-      {error && <ErrorBox message={error} />}
+      </header>
+      <div className="flex flex-wrap items-end gap-5">
+        <div className="field">
+          <label htmlFor="transform">Change</label>
+          <select id="transform" value={transform} disabled={!info} onChange={(e) => { setTransform(e.target.value); setParam(info?.transforms.find((t) => t.name === e.target.value)?.params[0] ?? ""); }}>
+            {info?.transforms.map((t) => <option key={t.name} value={t.name}>{transformLabel(t.name)}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="parameter">Amount</label>
+          <select id="parameter" value={param} disabled={!info} onChange={(e) => setParam(e.target.value)}>
+            {params.map((p) => <option key={p} value={p}>{paramLabel(p)}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="model">Model</label>
+          <select id="model" value={model} disabled={!info} onChange={(e) => setModel(e.target.value)}>
+            {info?.models.map((m) => <option key={m.name} value={m.name}>{modelLabel(m.name)}</option>)}
+          </select>
+        </div>
+        <button type="button" onClick={run} disabled={busy || !transform || !param || !model} className="btn btn-primary">
+          {busy ? "Comparing…" : "Run comparison"}
+        </button>
+        {jobId && <button type="button" className="btn btn-quiet" onClick={() => {
+          void api.cancel(jobId).catch((e) => setError(errorMessage(e)));
+        }}>Cancel</button>}
+        {busy && status && <span role="status" className="small self-center text-ink-2">{jobStatus[status]}</span>}
+      </div>
+      {transform.startsWith("noise") && <p className="note mt-3">For noise, a lower number means louder noise. At 0 dB it’s as loud as the recording.</p>}
+      {error && <div className="mt-6"><ErrorBox message={error} /></div>}
+      {runs.length === 0 && !error && <p className="mt-12 border-t border-line pt-6 text-ink-2">Your comparisons will appear here, newest first. They’re cleared when you leave this page, so export any you want to keep.</p>}
       {runs.length > 0 && (
-        <Card title="Comparisons" aside={<button type="button" className="inline-link text-sm" onClick={() => downloadJson("voiceforensics-comparisons.json", {
+        <Section title="Comparisons" aside={<button type="button" className="btn btn-quiet" onClick={() => downloadJson("voiceforensics-comparisons.json", {
           report_version: "1",
           comparisons: runs.map(({ transform, param, before, after, disclaimer }) => ({ transform, param, before, after, disclaimer })),
-        })}>Export comparisons</button>}>
-          <div className="overflow-x-auto">
-          <table className="data-table w-full text-left text-sm">
-            <thead className="text-xs uppercase text-slate-500">
-              <tr><th className="py-1">Transform</th><th>Model</th><th>Before</th><th>After</th><th>Change in P(synthetic)</th></tr>
-            </thead>
-            <tbody>
-              {runs.map((r) => r.before && r.after && (
-                <tr key={r.id} className="border-t border-slate-100">
-                  <td className="py-2 font-mono">{r.transform}:{r.param}</td>
-                  <td className="font-mono">{r.model_name}<br /><span className="text-xs text-slate-500">{r.before.model_version}</span></td>
-                  <td><AssessmentBadge value={r.before.assessment} /> <span className="font-mono text-xs">{r.before.score.toFixed(3)}</span></td>
-                  <td><AssessmentBadge value={r.after.assessment} /> <span className="font-mono text-xs">{r.after.score.toFixed(3)}</span></td>
-                  <td className="font-mono">{(r.after.score - r.before.score >= 0 ? "+" : "") + (r.after.score - r.before.score).toFixed(3)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        })}><Icon name="download" />Export comparisons</button>}>
+          <div className="rows">
+            {runs.map((r) => r.before && r.after && (
+              <div key={r.id} className="model-row">
+                <div>
+                  <h3 className="font-semibold">{transformLabel(r.transform)}, {paramLabel(r.param)}</h3>
+                  <p className="small text-ink-2">{modelLabel(r.model_name ?? "")}. {r.before.assessment === r.after.assessment ? "The answer held." : "The answer changed."}</p>
+                </div>
+                <Scale p={r.after.score} from={r.before.score} tLow={r.after.thresholds.t_low} tHigh={r.after.thresholds.t_high} />
+                <div>
+                  <Verdict value={r.after.assessment} />
+                  <p className="small text-ink-2">Score {r.before.score.toFixed(2)} → {r.after.score.toFixed(2)}</p>
+                </div>
+              </div>
+            ))}
           </div>
-          <p className="mt-3 text-xs text-slate-500">{runs[0].disclaimer}</p>
-        </Card>
+          <p className="note mt-4">The hollow marker is the original score and the solid one is the score after the change. {runs[0].disclaimer}</p>
+        </Section>
       )}
-    </div>
+      <p className="note mt-10"><Link href="/workspace" className="link">Back to my analyses</Link></p>
+    </>
   );
 }

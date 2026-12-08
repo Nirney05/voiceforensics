@@ -1,44 +1,49 @@
 import "./globals.css";
+import localFont from "next/font/local";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AudioStoreProvider } from "@/components/AudioStore";
+import { Logo } from "@/components/icons";
+import { NavLinks } from "@/components/NavLinks";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
+const archivo = localFont({
+  src: "./fonts/archivo-latin.woff2", variable: "--font-archivo", weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+});
+
 export const metadata: Metadata = {
-  title: { default: "VoiceForensics — Audio Research Workstation", template: "%s · VoiceForensics" },
-  description: "An audio research workstation for comparing acoustic signals associated with synthetic speech.",
+  title: { default: "VoiceForensics: is that voice real?", template: "%s · VoiceForensics" },
+  description: "Check a recording for signs of synthetic speech, and see what each detection model found.",
 };
+
+// Runs before first paint so a saved light theme never flashes dark.
+const applyTheme = `try{document.documentElement.dataset.theme=localStorage.getItem("vf-theme")||"dark"}catch{}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col">
+    <html lang="en" className={archivo.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: applyTheme }} /></head>
+      <body>
         <a className="skip-link" href="#main">Skip to content</a>
-        <header className="site-header">
-          <nav aria-label="Main" className="site-shell nav-inner">
-            <Link href="/" className="wordmark">
-              <span className="signal-mark" aria-hidden="true"><i /><i /><i /><i /><i /></span>
-              VoiceForensics
-            </Link>
-            <div className="nav-links">
-              <Link href="/workspace">Workspace</Link>
-              <Link href="/models">Models</Link>
-              <Link href="/research">Research</Link>
-            </div>
-            <div className="nav-actions">
+        <header className="topbar">
+          <nav aria-label="Main" className="shell">
+            <Link href="/" className="wordmark"><Logo />VoiceForensics</Link>
+            <NavLinks />
+            <div className="nav-end">
               <ThemeToggle />
-              <Link href="/upload" className="primary-action nav-upload">New analysis <span aria-hidden="true">↗</span></Link>
+              <Link href="/upload" className="btn btn-quiet">New analysis</Link>
             </div>
           </nav>
         </header>
         <AudioStoreProvider>
-          <main id="main" className="site-shell main-shell">{children}</main>
+          <main id="main" className="shell main">{children}</main>
         </AudioStoreProvider>
-        <footer className="site-footer">
-          <div className="site-shell flex flex-wrap items-center justify-between gap-3 py-5">
-            <p>Research estimates only. Independent evidence is required for authenticity or legal conclusions.</p>
-            <Link href="/settings/privacy">Privacy settings</Link>
+        <footer className="footer">
+          <div className="shell">
+            <p>A research tool. Its estimates are not proof, and must not be used as legal evidence on their own.</p>
+            <Link href="/settings/privacy" className="link">Privacy settings</Link>
           </div>
         </footer>
       </body>

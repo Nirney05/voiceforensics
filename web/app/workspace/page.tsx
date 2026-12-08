@@ -2,12 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AssessmentBadge, Card, ErrorBox } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { ErrorBox, Loading, Verdict } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-import { errorMessage, jobStatus } from "@/lib/presentation";
+import { errorMessage, jobStatus, when } from "@/lib/presentation";
 import type { HistoryItem, SessionInfo, Status } from "@/lib/types";
 
 const pageSize = 20;
+
+function audioStatus({ status, retain_until }: HistoryItem["recording"]) {
+  if (status === "retained" && retain_until) return `Audio kept until ${when(retain_until)}`;
+  return { temporary: "Audio kept during analysis", retained: "Audio kept", expired: "Audio expired", deleted: "Audio deleted" }[status];
+}
 
 export default function Workspace() {
   const [session, setSession] = useState<SessionInfo | null>(null);
@@ -42,57 +48,58 @@ export default function Workspace() {
   }
 
   const visible = items.filter((item) => filter === "all" || item.status === filter);
+  const loaded = !error && !loading;
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap justify-between gap-4">
+    <>
+      <header className="page-head">
         <div>
-          <h1 className="screen-title">Workspace</h1>
-          <p className="screen-intro">Open an analysis from this browser session and check its recording retention.</p>
+          <h1 className="page-title">My analyses</h1>
+          <p className="page-intro">Only this browser can open them.{session && ` They’re removed when your session ends on ${when(session.expires_at)}.`}</p>
         </div>
-        <Link href="/upload" className="primary-action self-start">New analysis <span aria-hidden="true">↗</span></Link>
-      </header>
-      <Card title="Recent analyses" aside={session && <button type="button" className="inline-link text-xs" onClick={() => navigate(page)}>Refresh</button>}>
-        {error && <div className="space-y-3"><ErrorBox message={error} /><button type="button" className="secondary-action" onClick={() => navigate(page)}>Try again</button></div>}
-        {!error && loading && <p role="status" className="text-sm text-slate-500">Loading workspace…</p>}
-        {!error && !loading && !items.length && <p className="text-sm text-slate-500">No analyses on this page. <Link href="/upload" className="inline-link">Start an analysis</Link>.</p>}
-        {!error && !loading && items.length > 0 && (
-          <>
-            <label className="mb-4 flex items-center gap-3 text-sm">
-              Status on this page
-              <select className="rounded border border-slate-300 px-2 py-1" value={filter} onChange={(e) => setFilter(e.target.value as Status | "all")}>
-                <option value="all">All statuses</option>
-                {Object.entries(jobStatus).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
-            {visible.length === 0 ? <p className="text-sm text-slate-500">No analyses match this filter.</p> : (
-              <div className="overflow-x-auto">
-                <table className="data-table w-full text-left text-sm">
-                  <thead className="text-slate-500"><tr><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Estimate</th><th scope="col">Audio</th></tr></thead>
-                  <tbody>
-                    {visible.map((item) => (
-                      <tr key={item.id}>
-                        <td><Link className="inline-link" href={`/analysis/${item.id}`}>{new Date(item.created_at).toLocaleString()}</Link></td>
-                        <td>{jobStatus[item.status]}</td>
-                        <td>{item.assessment ? <AssessmentBadge value={item.assessment} /> : "—"}</td>
-                        <td>{item.recording.status === "retained" && item.recording.retain_until
-                          ? `Until ${new Date(item.recording.retain_until).toLocaleString()}` :
-                          { temporary: "Temporary", retained: "Retained", expired: "Expired", deleted: "Deleted" }[item.recording.status]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        )}
-        {session && !error && !loading && (page > 0 || items.length >= pageSize) && (
-          <div className="mt-4 flex gap-4 text-sm">
-            {page > 0 && <button type="button" className="inline-link" onClick={() => navigate(page - 1)}>Newer</button>}
-            {items.length >= pageSize && <button type="button" className="inline-link" onClick={() => navigate(page + 1)}>Older</button>}
+        {loaded && items.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3">
+            <select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value as Status | "all")}>
+              <option value="all">All statuses</option>
+              {Object.entries(jobStatus).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            <button type="button" className="btn btn-quiet" onClick={() => navigate(page)}>Refresh</button>
           </div>
         )}
-      </Card>
-      {session && <p className="text-sm text-slate-500">Browser session expires {new Date(session.expires_at).toLocaleString()}. <Link className="inline-link" href="/settings/privacy">Manage privacy</Link></p>}
-    </div>
+      </header>
+      {error && <div className="space-y-4"><ErrorBox message={error} /><button type="button" className="btn btn-quiet" onClick={() => navigate(page)}>Try again</button></div>}
+      {!error && loading && <Loading label="Loading your analyses" />}
+      {loaded && !items.length && (
+        <div className="border-y border-line py-14">
+          <h2 className="section-title">{page > 0 ? "No more analyses" : "No analyses yet"}</h2>
+          <p className="page-intro mb-6">{page > 0 ? "You’ve reached the end of the list." : "Analyze a recording and its result will be listed here. You can try it with the built-in sample first."}</p>
+          {page === 0 && <div className="flex flex-wrap items-center gap-5">
+            <Link href="/upload" className="btn btn-primary">Analyze a recording</Link>
+            <Link href="/upload?sample=procedural" className="link">Try the sample</Link>
+          </div>}
+        </div>
+      )}
+      {loaded && items.length > 0 && visible.length === 0 && <p className="text-ink-2">No analyses on this page have that status.</p>}
+      {loaded && visible.length > 0 && (
+        <ul className="rows" aria-label="Analyses">
+          {visible.map((item) => (
+            <li key={item.id} style={{ padding: 0 }}>
+              <Link className="history-row" href={`/analysis/${item.id}`}>
+                {item.assessment ? <Verdict value={item.assessment} /> : <span className="font-semibold">{jobStatus[item.status]}</span>}
+                <span className="wide">{when(item.created_at)}</span>
+                <span className="wide small text-ink-2">{audioStatus(item.recording)}</span>
+                <Icon name="arrow" className="go" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {session && loaded && (page > 0 || items.length >= pageSize) && (
+        <div className="mt-6 flex gap-3">
+          {page > 0 && <button type="button" className="btn btn-quiet" onClick={() => navigate(page - 1)}>Newer</button>}
+          {items.length >= pageSize && <button type="button" className="btn btn-quiet" onClick={() => navigate(page + 1)}>Older</button>}
+        </div>
+      )}
+      {session && <p className="note mt-8"><Link className="link" href="/settings/privacy">Manage privacy</Link></p>}
+    </>
   );
 }

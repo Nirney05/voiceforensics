@@ -11,7 +11,7 @@ test("analysis needs consent, then returns an estimate for the sample clip", asy
   await page.getByRole("checkbox", { name: /I understand/ }).check();
   await run.click();
 
-  await expect(page.getByRole("heading", { name: "Overall estimate" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("heading", { level: 1, name: /Likely genuine|Likely synthetic|Inconclusive/ })).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole("img", { name: "segment score timeline" })).toBeVisible();
   await expect(page.getByText("Audio deleted from the server.")).toBeVisible();
 });

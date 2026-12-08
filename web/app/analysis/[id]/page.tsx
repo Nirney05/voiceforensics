@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAudioStore } from "@/components/AudioStore";
-import { SegmentTimeline } from "@/components/SegmentTimeline";
-import { AssessmentBadge, Card, ErrorBox, ScoreBar, Warnings } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { SegmentTimeline, TimelineKey } from "@/components/SegmentTimeline";
+import { DemoNote, ErrorBox, LABEL, Loading, Scale, Section, Verdict } from "@/components/ui";
 import { Waveform } from "@/components/Waveform";
 import { api, poll, terminal } from "@/lib/api";
 import { downloadJson } from "@/lib/download";
-import { decisionReason, domainStatus, errorMessage, jobStatus } from "@/lib/presentation";
+import { decisionReason, domainStatus, errorMessage, jobStatus, modelAbout, modelLabel, verdictLead, when } from "@/lib/presentation";
 import type { AnalysisResult, Segments } from "@/lib/types";
 
 export default function AnalysisPage() {
@@ -101,60 +102,63 @@ function Analysis({ id }: { id: string }) {
   const canRunRobustness = res?.status === "done" && recording?.status === "retained" && !removed && !expiredRecording;
   const canDelete = !!recording && !removed && !expiredRecording;
   const actions = (
-    <div className="no-print flex flex-wrap items-center gap-2 text-sm">
-      {res?.status === "done" && <>
-        <button type="button" className="secondary-action" disabled={actionBusy} onClick={() => perform(async () => {
-          downloadJson(`voiceforensics-${id.slice(0, 8)}.json`, await api.report(id));
-        })}>Export JSON</button>
-        <button type="button" className="secondary-action" onClick={() => window.print()}>Print report</button>
-      </>}
-      {canRunRobustness && (
-        <Link href={`/robustness/${res.audio_id}`} className="secondary-action">Robustness lab</Link>
-      )}
+    <div className="no-print flex flex-wrap items-center gap-2">
+      {canRunRobustness && <Link href={`/robustness/${res.audio_id}`} className="btn btn-quiet">Stress test</Link>}
+      <button type="button" className="btn btn-quiet" onClick={() => window.print()}><Icon name="print" />Print report</button>
+      <button type="button" className="btn btn-quiet" disabled={actionBusy} onClick={() => perform(async () => {
+        downloadJson(`voiceforensics-${id.slice(0, 8)}.json`, await api.report(id));
+      })}><Icon name="download" />Export JSON</button>
     </div>
   );
   const retention = (
-    <div className="space-y-3 text-sm">
+    <div className="space-y-3">
       {canDelete && res && <>
-        <p className="text-slate-600">{recording?.retain_until ? `Retained until ${new Date(recording.retain_until).toLocaleString()}.` : "Temporary server copy."}</p>
-        <button type="button" className="secondary-action text-synthetic" disabled={deleting} onClick={() => deleteRecording(res.audio_id)}>
+        <p className="text-ink-2">{recording?.retain_until ? `Kept on the server until ${when(recording.retain_until)}.` : "A temporary copy is on the server. It’s deleted when the analysis finishes."}</p>
+        <button type="button" className="no-print btn btn-danger" disabled={deleting} onClick={() => deleteRecording(res.audio_id)}>
           {deleting ? "Deleting…" : "Delete my audio now"}
         </button>
       </>}
-      {removed && <p role="status" className="text-genuine">Audio deleted from the server.</p>}
-      {!removed && expiredRecording && <p role="status">Audio retention expired.</p>}
+      {removed && <p role="status" className="text-ink-2">Audio deleted from the server.</p>}
+      {!removed && expiredRecording && <p role="status" className="text-ink-2">The audio has expired and is no longer available.</p>}
       {deleteError && <ErrorBox message={deleteError} />}
     </div>
   );
+  const backLink = <Link className="no-print small inline-flex items-center gap-2 text-ink-2 hover:text-ink" href="/workspace"><Icon name="back" className="h-4 w-4" />My analyses</Link>;
 
   if (res?.status !== "done") {
+    const waiting = !error && !(res && terminal(res.status));
     return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">Analysis</h1>
-        {error ? (
+      <div className="max-w-2xl space-y-6">
+        {backLink}
+        <h1 className="page-title">{error ? "Couldn’t load this analysis" : waiting ? "Analyzing your recording" : `Analysis ${jobStatus[res!.status].toLowerCase()}`}</h1>
+        {error && (
           <>
             <ErrorBox message={error} />
-            <button type="button" className="rounded-md border border-slate-300 px-3 py-1 text-sm"
-              onClick={() => { setError(null); setRetry((previous) => previous + 1); }}>
-              Check analysis again
+            <button type="button" className="btn btn-quiet" onClick={() => { setError(null); setRetry((previous) => previous + 1); }}>
+              Try again
             </button>
           </>
-        ) : res && terminal(res.status) ? (
-          <div className="space-y-3">
-            <p role="status">{jobStatus[res.status]}. {res.error}</p>
+        )}
+        {!error && res && terminal(res.status) && (
+          <>
+            {res.error && <ErrorBox message={res.error} />}
             {res.recording?.status === "retained" && ["storage_unavailable", "retry_exhausted"].includes(res.error_code ?? "") && (
-              <button type="button" disabled={actionBusy} className="primary-action" onClick={() => perform(async () => {
+              <button type="button" disabled={actionBusy} className="btn btn-primary" onClick={() => perform(async () => {
                 await api.retry(id);
                 setRes(null);
                 setRetry((value) => value + 1);
-              })}>Retry job</button>
+              })}>Retry analysis</button>
             )}
+          </>
+        )}
+        {waiting && (
+          <div role="status" className="space-y-3">
+            <progress aria-label="Analysis in progress" className="w-full" />
+            <p className="text-ink-2">{res ? jobStatus[res.status] : "Checking progress"}{res?.attempts && res.attempts > 1 ? `, attempt ${res.attempts}` : ""}. You can leave this page and come back from My analyses.</p>
           </div>
-        ) : (
-          <p role="status" className="text-slate-600">{res ? jobStatus[res.status] : "Checking analysis…"}{res?.attempts ? ` · attempt ${res.attempts}` : ""}</p>
         )}
         {res && !terminal(res.status) && (
-          <button type="button" disabled={actionBusy} className="secondary-action" onClick={() => perform(async () => {
+          <button type="button" disabled={actionBusy} className="btn btn-quiet" onClick={() => perform(async () => {
             const cancelled = await api.cancel(id);
             setRes((previous) => previous ? { ...previous, ...cancelled } : previous);
             setRetry((value) => value + 1);
@@ -162,7 +166,6 @@ function Analysis({ id }: { id: string }) {
         )}
         {retention}
         {actionError && <ErrorBox message={actionError} />}
-        <Link className="inline-link text-sm" href="/workspace">Back to workspace</Link>
       </div>
     );
   }
@@ -172,145 +175,144 @@ function Analysis({ id }: { id: string }) {
   const activeSegments = seg?.analysis_id === id && seg.model_name === (model ?? res.primary_model) ? seg : null;
   const duration = typeof res.provenance?.duration_s === "number"
     ? res.provenance.duration_s : activeSegments?.windows.at(-1)?.end_s ?? 0;
-  const qualityFields = {
-    duration_s: "Duration (seconds)", rms_dbfs: "RMS level (dBFS)", peak_dbfs: "Peak level (dBFS)",
-    clipping_ratio: "Clipped sample fraction", silence_ratio: "Silence fraction",
-    leading_silence_s: "Leading silence (seconds)", trailing_silence_s: "Trailing silence (seconds)", bucket: "Quality category",
-  };
+  const count = res.model_assessments.length;
+  const tally = (Object.keys(LABEL) as (keyof typeof LABEL)[])
+    .map((value) => [value, res.model_assessments.filter((m) => m.assessment === value).length] as const).filter(([, n]) => n > 0);
+  const agreement = count < 2 ? null : tally.length === 1
+    ? `All ${count} models gave the same answer.`
+    : `The models are split: ${tally.map(([value, n]) => `${n} ${LABEL[value].toLowerCase()}`).join(", ")}.`;
+  const why = [agreement, ...(res.reasons ?? []).map((reason) => reason in decisionReason ? decisionReason[reason] : reason),
+    res.uncertainty && domainStatus[res.uncertainty.domain_status]].filter(Boolean);
+  const measurements: [string, string, string][] = [
+    ["duration_s", "Length", " s"], ["rms_dbfs", "Average level", " dBFS"], ["peak_dbfs", "Peak level", " dBFS"],
+    ["silence_ratio", "Silence", "%"], ["clipping_ratio", "Clipped samples", "%"],
+    ["leading_silence_s", "Silence at start", " s"], ["trailing_silence_s", "Silence at end", " s"],
+  ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-4">{backLink}{actions}</div>
+      {actionError && <div className="mb-6"><ErrorBox message={actionError} /></div>}
+
+      <section className="answer" aria-label="Overall estimate">
         <div>
-          <Link className="inline-link text-sm" href="/workspace">Workspace</Link>
-          <h1 className="screen-title mt-2">Analysis</h1>
-          <p className="screen-intro">{res.scope === "demo" ? "Procedural audio demo" : res.scope ?? "Research"} · {jobStatus[res.status]}</p>
+          <h1 className={res.assessment === "likely_genuine" ? "text-genuine" : res.assessment === "likely_synthetic" ? "text-synthetic" : undefined}>
+            {res.assessment ? LABEL[res.assessment] : "No estimate"}
+          </h1>
+          {res.assessment && <p className="answer-lead">{verdictLead[res.assessment]}</p>}
+          {res.scope === "demo" && <div className="mt-6"><DemoNote /></div>}
         </div>
-        {actions}
-      </div>
-      {actionError && <ErrorBox message={actionError} />}
-      <div className="workstation-grid">
-      <div className="space-y-4">
-      <Card title="Overall estimate" aside={<span className="font-mono text-xs text-slate-400">{res.processing_ms?.toFixed(0)} ms</span>}>
-        <div className="flex flex-wrap items-center gap-6">
-          {res.assessment && <AssessmentBadge value={res.assessment} large />}
-          <div className="text-sm text-slate-600">
-            <p>
-              Calibrated P(synthetic) from <span className="font-mono">{res.primary_model}</span>:{" "}
-              <span className="font-mono text-slate-900">{res.calibrated_score?.toFixed(3)}</span>
-            </p>
-            {res.uncertainty && (
-              <p>
-                Model agreement {(res.uncertainty.agreement * 100).toFixed(0)}%, score spread across models{" "}
-                {res.uncertainty.model_spread.toFixed(3)}
-              </p>
-            )}
-          </div>
+        <div className="answer-why">
+          <h2 className="section-title mb-3">Why this answer</h2>
+          <ul>{why.map((reason) => <li key={reason}>{reason}</li>)}</ul>
         </div>
-        {primary && res.calibrated_score != null && (
-          <div className="mt-4">
-            <ScoreBar p={res.calibrated_score} tLow={primary.thresholds.t_low} tHigh={primary.thresholds.t_high} />
+      </section>
+      {primary && res.calibrated_score != null && (
+        <div className="mt-10">
+          <Scale large p={res.calibrated_score} tLow={primary.thresholds.t_low} tHigh={primary.thresholds.t_high} />
+          <p className="note mt-3">Score from {modelLabel(primary.model_name)}, the main model. The hatched band, {primary.thresholds.t_low.toFixed(2)} to {primary.thresholds.t_high.toFixed(2)}, is where it gives no answer.</p>
+        </div>
+      )}
+
+      <Section title="Through the recording" aside={
+        <label className="small flex items-center gap-3">Show scores from
+          <select aria-label="Visualizer model" value={model ?? res.primary_model ?? ""}
+            onChange={(e) => { setVisualizerError(null); setModel(e.target.value); }}>
+            {res.model_assessments.map((m) => <option key={m.model_name} value={m.model_name}>{modelLabel(m.model_name)}</option>)}
+          </select>
+        </label>}>
+        {visualizerError && <ErrorBox message={visualizerError} />}
+        {!visualizerError && !activeSegments && <Loading label="Loading the timeline" rows={4} />}
+        {activeSegments && <>
+          <div className="display">
+            <SegmentTimeline seg={activeSegments} duration={duration} playhead={file ? playhead : null}
+              onSeek={file ? (seconds) => setSeek({ seconds }) : undefined} />
+            {file && <Waveform detailed file={file} regions={activeSegments.regions} onTime={setPlayhead} seek={seek} />}
           </div>
-        )}
-        {res.uncertainty && <p className="mt-3 text-sm text-slate-600">{domainStatus[res.uncertainty.domain_status]}</p>}
-        {(res.reasons?.length ?? 0) > 0 && <ul className="mt-3 list-disc space-y-1 pl-4 text-sm text-slate-600">
-          {res.reasons?.map((reason) => <li key={reason}>{decisionReason[reason] ?? reason}</li>)}
-        </ul>}
-        {res.uncertainty && <p className="mt-3 text-xs text-slate-500">{res.uncertainty.note}</p>}
-        <p className="mt-1 text-xs text-slate-500">{res.disclaimer}</p>
-      </Card>
-
-      <Card title="Input quality">
-        <Warnings items={res.input_quality_warnings} />
-        {res.quality && <details className="mt-3 text-sm text-slate-600">
-          <summary className="cursor-pointer">Quality measurements</summary>
-          <dl className="mt-2 grid grid-cols-2 gap-2">
-            {Object.entries(qualityFields).map(([key, label]) => {
-              const value = res.quality?.[key];
-              return typeof value === "number" || typeof value === "string" ? <div key={key}>
-                <dt className="text-xs text-slate-500">{label}</dt>
-                <dd>{typeof value === "number" ? value.toFixed(3) : value.replaceAll("_", " ")}</dd>
-              </div> : null;
-            })}
-          </dl>
-        </details>}
-      </Card>
-      <Card title="Recording">{retention}</Card>
-      </div>
-
-      <Card title="Forensic visualizer" aside={
-        <select aria-label="Visualizer model" className="rounded border border-slate-300 px-2 py-0.5 text-xs" value={model ?? res.primary_model ?? ""}
-          onChange={(e) => { setVisualizerError(null); setModel(e.target.value); }}>
-          {res.model_assessments.map((m) => <option key={m.model_name} value={m.model_name}>{m.model_name}</option>)}
-        </select>}>
-        {file && activeSegments && <Waveform file={file} regions={activeSegments.regions} onTime={setPlayhead} seek={seek} />}
-        {!file && (
-          <p className="mb-3 text-sm text-slate-500">
-            The server does not send audio back. The waveform is shown only in the browser tab that uploaded the file.
-          </p>
-        )}
-        {visualizerError ? <ErrorBox message={visualizerError} /> : !activeSegments && <p role="status">Loading segments…</p>}
-        {activeSegments && <div className="mt-4">
-          <SegmentTimeline seg={activeSegments} duration={duration} playhead={file ? playhead : null} />
-          {file && <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            Jump to a model window
-            <select className="rounded border border-slate-300 px-2 py-1" value="" onChange={(e) => {
+          {!file && <p className="note mt-3">There’s no waveform or playback here because the server does not send audio back. They only appear in the browser tab that uploaded the file.</p>}
+          <TimelineKey seg={activeSegments} />
+          {file && activeSegments.windows.length > 1 && <label className="no-print small mt-4 flex flex-wrap items-center gap-3">
+            Go to section
+            <select value="" onChange={(e) => {
               const row = activeSegments.windows[Number(e.target.value)];
               if (row) setSeek({ seconds: row.start_s });
             }}>
-              <option value="">Select a window</option>
+              <option value="">Choose a section</option>
               {activeSegments.windows.map((row, index) => <option key={row.index} value={index}>
-                {row.start_s.toFixed(2)}–{Math.min(row.end_s, duration).toFixed(2)} s · P(synthetic) {row.p.toFixed(3)}
+                {row.start_s.toFixed(1)} to {Math.min(row.end_s, duration).toFixed(1)} s, score {row.p.toFixed(2)}
               </option>)}
             </select>
           </label>}
-        </div>}
-      </Card>
+        </>}
+      </Section>
+
+      <Section title="What each model said">
+        <div className="rows">
+          {res.model_assessments.map((m) => (
+            <div key={m.model_name} className="model-row">
+              <div>
+                <h3 className="font-semibold">{modelLabel(m.model_name)}{m.model_name === res.primary_model && <span className="font-normal text-ink-3"> (main model)</span>}</h3>
+                <p className="small text-ink-2">{modelAbout(m.model_name)}</p>
+              </div>
+              <Scale p={m.score} tLow={m.thresholds.t_low} tHigh={m.thresholds.t_high} />
+              <div><Verdict value={m.assessment} /><p className="small text-ink-2">Score {m.score.toFixed(2)}</p></div>
+            </div>
+          ))}
+        </div>
+        <p className="note mt-4">Each model has its own scale, so compare where the marker sits between the colours, not the raw scores.</p>
+      </Section>
+
+      <div className="two-col section">
+        <section>
+          <h2 className="section-title mb-4">Recording quality</h2>
+          {res.input_quality_warnings.length
+            ? <ul className="list-disc space-y-1 pl-5">{res.input_quality_warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+            : <p className="text-ink-2">No problems found.</p>}
+          {res.quality && <details className="mt-4">
+            <summary>Measurements</summary>
+            <dl className="facts mt-4">
+              {measurements.map(([key, label, unit]) => {
+                const value = res.quality?.[key];
+                return typeof value === "number" && <div key={key}><dt>{label}</dt><dd>{(unit === "%" ? value * 100 : value).toFixed(unit === " s" ? 2 : 1)}{unit}</dd></div>;
+              })}
+            </dl>
+          </details>}
+        </section>
+        <section><h2 className="section-title mb-4">Your audio</h2>{retention}</section>
       </div>
 
-      <Card title="Model comparison">
-        <div className="overflow-x-auto">
-        <table className="data-table w-full text-left text-sm">
-          <thead className="text-xs uppercase text-slate-500">
-            <tr><th className="py-1">Model</th><th>Version</th><th>P(synthetic)</th><th>Estimate</th><th>Band</th><th>Latency</th></tr>
-          </thead>
-          <tbody>
-            {res.model_assessments.map((m) => (
-              <tr key={m.model_name} className="border-t border-slate-100">
-                <td className="py-2 font-mono">{m.model_name}{m.model_name === res.primary_model ? " (primary)" : ""}</td>
-                <td className="font-mono text-xs">{m.model_version}</td>
-                <td className="font-mono">{m.score.toFixed(3)}</td>
-                <td><AssessmentBadge value={m.assessment} /></td>
-                <td className="font-mono text-xs">[{m.thresholds.t_low.toFixed(2)}, {m.thresholds.t_high.toFixed(2)}]</td>
-                <td className="font-mono text-xs">{m.latency_ms.toFixed(0)} ms / {m.n_windows} win</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <Section title="Limits and technical details">
+        <div className="space-y-3 text-ink-2" style={{ maxWidth: "72ch" }}>
+          <p>{res.disclaimer}</p>
+          {res.uncertainty && <p>{res.uncertainty.note}</p>}
         </div>
-        <p className="mt-3 text-xs text-slate-500">
-          Temperature-scaled scores; bands and thresholds fixed on validation data. Models can disagree; when they confidently
-          disagree the overall estimate is inconclusive.
-        </p>
-      </Card>
-      <Card title="Provenance and report">
-        <details className="text-sm">
-          <summary className="cursor-pointer">View model bundle hashes and decision policy</summary>
-          <pre className="mt-3 max-h-48 overflow-auto rounded bg-slate-50 p-3 text-xs">{JSON.stringify(res.provenance, null, 2)}</pre>
-          <p className="mt-2 text-xs text-slate-500">Completed {res.finished_at ? new Date(res.finished_at).toLocaleString() : "at a time unavailable in history"}.</p>
+        <details className="mt-5">
+          <summary>Versions, timing and file fingerprints</summary>
+          <div className="mt-3 overflow-x-auto">
+            <table className="data">
+              <thead><tr><th scope="col">Model</th><th scope="col">Version</th><th scope="col">Score</th><th scope="col">Inconclusive band</th><th scope="col">Sections</th><th scope="col">Time</th></tr></thead>
+              <tbody>{res.model_assessments.map((m) => (
+                <tr key={m.model_name}><td>{m.model_name}</td><td>{m.model_version}</td><td>{m.score.toFixed(3)}</td>
+                  <td>{m.thresholds.t_low.toFixed(3)} to {m.thresholds.t_high.toFixed(3)}</td><td>{m.n_windows}</td><td>{m.latency_ms.toFixed(0)} ms</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+          {res.uncertainty && <p className="small mt-3">Model agreement {(res.uncertainty.agreement * 100).toFixed(0)}%, score spread {res.uncertainty.model_spread.toFixed(3)}.</p>}
+          <pre className="mt-4 max-h-56 overflow-auto bg-panel p-4">{JSON.stringify(res.provenance, null, 2)}</pre>
+          {res.finished_at && <p className="note mt-3">Finished {when(res.finished_at)}{res.processing_ms != null && ` in ${res.processing_ms.toFixed(0)} ms`}.</p>}
         </details>
-        <div className="no-print mt-4 flex flex-wrap items-center gap-3">
+        <div className="no-print mt-8 flex flex-wrap items-center gap-3">
           {confirmPurge ? <>
-            <p className="text-sm">Delete this analysis and its timeline from your workspace?</p>
-            <button type="button" disabled={actionBusy} className="secondary-action text-synthetic" onClick={() => perform(async () => {
+            <p className="w-full">Delete this result for good? Export it first if you want a copy.</p>
+            <button type="button" disabled={actionBusy} className="btn btn-danger" onClick={() => perform(async () => {
               await api.deleteAnalysis(id);
               if (recording?.status !== "retained") store.remove(res.audio_id);
               router.push("/workspace");
             })}>Delete result</button>
-            <button type="button" className="secondary-action" onClick={() => setConfirmPurge(false)}>Keep result</button>
-          </> : <button type="button" className="secondary-action" onClick={() => setConfirmPurge(true)}>Remove analysis</button>}
+            <button type="button" className="btn btn-quiet" onClick={() => setConfirmPurge(false)}>Keep result</button>
+          </> : <button type="button" className="btn btn-quiet" onClick={() => setConfirmPurge(true)}>Remove analysis</button>}
         </div>
-      </Card>
+      </Section>
     </div>
   );
 }

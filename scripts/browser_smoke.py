@@ -22,12 +22,13 @@ with sync_playwright() as playwright:
     exceptions: list[str] = []
     page.on("pageerror", lambda error: exceptions.append(str(error)))
     page.goto(base)
-    expect(page.get_by_role("heading", name="Analyze acoustic signals associated with synthetic speech.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Is that voice real?")).to_be_visible()
     page.keyboard.press("Tab")
     expect(page.get_by_role("link", name="Skip to content")).to_be_focused()
     page.get_by_role("button", name="Use light theme").click()
     expect(page.locator("html")).to_have_attribute("data-theme", "light")
     page.get_by_role("link", name="Analyze sample").click()
+    page.get_by_text("Choose models", exact=True).click()
     expect(page.get_by_role("group", name="Models to run")).to_be_visible()
     expect(page.get_by_text("procedural-sample.wav", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Run analysis")).to_be_disabled()
@@ -41,8 +42,8 @@ with sync_playwright() as playwright:
     assert response.ok, response.status
     analysis_id = response.json()["id"]
     analysis_url = f"{base}/analysis/{analysis_id}"
-    expect(page.get_by_role("heading", name="Overall estimate")).to_be_visible(timeout=45_000)
-    expect(page.get_by_text("Domain check unavailable", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", level=1, name=re.compile("Likely genuine|Likely synthetic|Inconclusive"))).to_be_visible(timeout=45_000)
+    expect(page.get_by_text(re.compile("can’t check whether your recording resembles"))).to_be_visible()
     expect(page.get_by_role("img", name="segment score timeline")).to_be_visible()
     playback = page.get_by_role("button", name="Play", exact=True)
     expect(playback).to_be_enabled(timeout=10_000)
@@ -54,23 +55,22 @@ with sync_playwright() as playwright:
     report = json.loads(Path(exported.value.path()).read_text())
     assert report["scope"] == "demo" and len(report["model_assessments"]) == 3
     assert report["report_version"] == "1" and "audio_id" not in report
-    page.get_by_role("link", name="Robustness lab").click()
-    page.get_by_label("Transform", exact=True).select_option("mp3")
-    page.get_by_label("Parameter").select_option("32kbps")
-    page.get_by_role("button", name="Re-run with transform").click()
+    page.get_by_role("link", name="Stress test").click()
+    page.get_by_label("Change", exact=True).select_option("mp3")
+    page.get_by_label("Amount").select_option("32kbps")
+    page.get_by_role("button", name="Run comparison").click()
     expect(page.get_by_role("heading", name="Comparisons")).to_be_visible(timeout=45_000)
     with page.expect_download() as robust_report:
         page.get_by_role("button", name="Export comparisons").click()
     comparison = json.loads(Path(robust_report.value.path()).read_text())["comparisons"][0]
     assert comparison["param"] == "32kbps" and comparison["after"]["model_version"]
-    page.get_by_role("link", name="Workspace", exact=True).click()
-    expect(page.get_by_role("cell", name="Complete", exact=True)).to_be_visible()
-    page.locator("tbody").get_by_role("link").click()
+    page.get_by_role("link", name="My analyses", exact=True).click()
+    page.get_by_role("list", name="Analyses").get_by_role("link").click()
     expect(page).to_have_url(analysis_url)
-    expect(page.get_by_role("heading", name="Forensic visualizer")).to_be_visible()
-    expect(page.get_by_text(re.compile("The server does not send audio back"))).to_be_hidden()
+    expect(page.get_by_role("heading", name="Through the recording")).to_be_visible()
+    expect(page.get_by_text(re.compile("server does not send audio back"))).to_be_hidden()
     page.reload()
-    expect(page.get_by_text(re.compile("The server does not send audio back"))).to_be_visible()
+    expect(page.get_by_text(re.compile("server does not send audio back"))).to_be_visible()
     expect(page.get_by_role("button", name="Use dark theme")).to_be_visible()
     print("PASS Chromium sample, consent, waveform, model switching, calibrated result, JSON export, robustness, history, reload and theme")
 
@@ -93,10 +93,10 @@ with sync_playwright() as playwright:
 
     page.get_by_role("button", name="Delete my audio now").click()
     expect(page.get_by_text("Audio deleted from the server.")).to_be_visible()
-    expect(page.get_by_role("link", name="Robustness lab")).to_have_count(0)
+    expect(page.get_by_role("link", name="Stress test")).to_have_count(0)
     page.get_by_role("button", name="Remove analysis").click()
     page.get_by_role("button", name="Delete result").click()
-    expect(page.get_by_text(re.compile("No analyses on this page"))).to_be_visible()
+    expect(page.get_by_text(re.compile("No analyses yet"))).to_be_visible()
     page.get_by_role("link", name="Manage privacy", exact=False).click()
     expect(page).to_have_url(f"{base}/settings/privacy")
     page.get_by_role("button", name="End session").click()

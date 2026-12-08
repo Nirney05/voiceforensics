@@ -1,67 +1,74 @@
 import Link from "next/link";
-import { Card } from "@/components/ui";
+import type { Metadata } from "next";
+import { ConditionChart } from "@/components/ConditionChart";
+import { Icon } from "@/components/icons";
+import { IntervalChart, type IntervalRow } from "@/components/IntervalChart";
+import { DemoNote, Section } from "@/components/ui";
 import benchmark from "@/data/toy-benchmark.json";
 
+export const metadata: Metadata = { title: "Research" };
+
 const metrics = [
-  ["model", "Model"], ["seeds", "Seeds"], ["eer", "EER (%)"], ["auc", "AUROC"],
-  ["f1", "F1"], ["ece", "ECE"], ["coverage", "Coverage (%)"], ["selective_risk", "Selective risk (%)"],
+  ["model", "Model"], ["eer", "Error rate, EER (%)"], ["auc", "AUROC"],
+  ["f1", "F1"], ["ece", "Calibration error"], ["coverage", "Answered (%)"], ["selective_risk", "Wrong when answered (%)"],
 ] as const;
 
+/** "12.50 ± 0.00 [12.50, 12.50]" -> mean and 95% interval. */
+function interval(row: { model: string; eer: string }): IntervalRow {
+  const [value, , lo, hi] = row.eer.match(/[\d.]+/g)!.map(Number);
+  return { label: row.model, value, lo, hi };
+}
+
 function MetricTable({ rows, coverage }: { rows: Record<string, string>[]; coverage?: boolean }) {
-  const columns = coverage ? metrics : metrics.slice(0, 6);
+  const columns = coverage ? metrics : metrics.slice(0, 5);
   return (
-    <div className="overflow-x-auto">
-      <table className="data-table w-full text-left text-sm">
-        <thead className="text-slate-500"><tr>{columns.map(([key, label]) => <th key={key} scope="col">{label}</th>)}</tr></thead>
-        <tbody>{rows.map((row) => (
-          <tr key={row.model}>
-            {columns.map(([key]) => <td key={key} className={key === "model" ? "font-medium" : "whitespace-nowrap font-mono text-xs"}>{row[key]}</td>)}
-          </tr>
-        ))}</tbody>
-      </table>
-    </div>
+    <details className="mt-6">
+      <summary>All measurements</summary>
+      <p className="note mt-2">Mean ± standard deviation, with the 95% interval in brackets.</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="data">
+          <thead><tr>{columns.map(([key, label]) => <th key={key} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{rows.map((row) => (
+            <tr key={row.model}>{columns.map(([key]) => <td key={key} className="whitespace-nowrap">{row[key]}</td>)}</tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </details>
   );
 }
 
 export default function Research() {
-  const compact = benchmark.robustness.filter((row) => row.seed === "1" && row.model === "SVM (LFCC)");
+  const ranked = benchmark.baselines.map(interval).sort((a, b) => a.value - b.value);
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="scope-label"><span /> Procedural benchmark</p>
-        <h1 className="screen-title">Research results</h1>
-        <p className="screen-intro">
-          Measured on the toy corpus using a speaker-grouped split and seeds {benchmark.seeds.join(", ")}.
-          These experiments exercise the research pipeline. Performance on human speech remains unverified.
-        </p>
-      </header>
-      <Card title="Held-out procedural test" aside={<a href="/toy-benchmark.md" download className="inline-link text-sm">Download results</a>}>
-        <p className="mb-3 text-sm text-slate-500">Mean ± standard deviation, with 95% intervals across seeds. Thresholds and calibration were fitted on validation.</p>
-        <MetricTable rows={benchmark.baselines} coverage />
-        <p className="mt-3 text-sm text-slate-600">
-          Logistic regression with MFCCs had the lowest mean EER on this procedural split.
-          The research report records six paired fusion comparisons whose confidence intervals included zero.
-        </p>
-      </Card>
-      <Card title="Fusion ablations"><MetricTable rows={benchmark.ablation} /></Card>
-      <Card title="Robustness across conditions">
-        <p className="mb-3 text-sm text-slate-500">
-          Seed 1 of the LFCC SVM. Each EER includes its recorded bootstrap confidence interval. The full benchmark includes {benchmark.robustness.length} conditions across models and seeds.
-        </p>
-        <div className="overflow-x-auto">
-          <table className="data-table w-full text-left text-sm">
-            <thead className="text-slate-500"><tr><th scope="col">Condition</th><th scope="col">Parameter</th><th scope="col">EER</th><th scope="col">95% interval</th></tr></thead>
-            <tbody>{compact.map((row) => (
-              <tr key={`${row.transform}/${row.param}`}>
-                <td>{row.transform.replaceAll("_", " ")}</td><td>{row.param}</td>
-                <td>{(100 * Number(row.eer)).toFixed(1)}%</td>
-                <td>{(100 * Number(row.ci_lo)).toFixed(1)}–{(100 * Number(row.ci_hi)).toFixed(1)}%</td>
-              </tr>
-            ))}</tbody>
-          </table>
+    <>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">How well does it work?</h1>
+          <p className="page-intro">On generated test sounds, the best model has a {ranked[0].value.toFixed(1)}% error rate and the worst {ranked.at(-1)!.value.toFixed(1)}%.
+            The test set is tiny, so treat small differences as noise. Performance on human speech hasn’t been established.</p>
         </div>
-      </Card>
-      <p className="text-sm text-slate-500"><Link href="/models" className="inline-link">View the serving model cards</Link> for each deployed bundle’s training and validation scope.</p>
-    </div>
+        <a href="/toy-benchmark.md" download className="btn btn-quiet"><Icon name="download" />Download results</a>
+      </header>
+      <DemoNote />
+
+      <Section title="Error rate by model">
+        <p className="mb-5 text-ink-2" style={{ maxWidth: "68ch" }}>Lower is better. This is the equal error rate: the setting where a model wrongly flags genuine audio as often as it misses synthetic audio.
+          Each dot is the average of {benchmark.seeds.length} training runs and the line is the 95% interval. No line means every run scored the same.</p>
+        <IntervalChart rows={ranked} max={60} label="Error rate by model" />
+        <MetricTable rows={benchmark.baselines} coverage />
+      </Section>
+
+      <Section title="Does combining models help?">
+        <p className="mb-5 text-ink-2" style={{ maxWidth: "68ch" }}>Not clearly. Some combinations average a lower error rate, but in all six direct comparisons the difference could be chance.</p>
+        <IntervalChart rows={benchmark.ablation.map(interval)} max={60} label="Error rate by combination" />
+        <MetricTable rows={benchmark.ablation} />
+      </Section>
+
+      <Section title="What happens when the audio gets worse?">
+        <p className="mb-5 text-ink-2" style={{ maxWidth: "68ch" }}>The same test sounds after adding noise, echo, compression or phone-line processing. One training run per model. The lines are wide because there are so few clips.</p>
+        <ConditionChart rows={benchmark.robustness.filter((row) => row.seed === "1")} />
+      </Section>
+      <p className="note mt-8"><Link href="/models" className="link">See the models this app runs</Link></p>
+    </>
   );
 }
