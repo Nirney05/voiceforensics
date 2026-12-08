@@ -5,6 +5,7 @@
 #   [DB]  Wang et al., "ASVspoof 2019: a large-scale public database...", CSL 2020 (arXiv 1911.01601)
 #   [SIL] "The Impact of Silence on Speech Anti-Spoofing" (arXiv 2309.11827), Table I (generator column)
 #   [XAI] "An explainability study of the CQCC countermeasure" (arXiv 2004.06422), Table 3
+#   [RM]  README.LA.txt shipped with the dataset (LA.zip), list of spoofing systems
 #   [BUT] BUT-Omilia ASVspoof 2019 submission (arXiv 1907.12908), waveform-generator grouping
 # verified: true  -> the generator column was read in at least one source above.
 # verified: false -> taken from the grouping in [BUT] only or recalled; CHECK against [DB] Table before
@@ -18,10 +19,10 @@ asvspoof2019_la:
   A05: {family: source_filter_vocoder,  attack_type: vc,     generator: "VAE + WORLD",               verified: true}
   A06: {family: spectral_filtering,     attack_type: vc,     generator: "GMM-UBM + spectral filtering (same algorithm as A19 per [DB])", verified: true}
   A07: {family: source_filter_vocoder,  attack_type: tts,    generator: "RNN + WORLD",               verified: true}
-  A08: {family: neural_waveform,        attack_type: tts,    generator: "neural waveform ([BUT] grouping)", verified: false}
-  A09: {family: source_filter_vocoder,  attack_type: tts,    generator: "vocoder ([BUT] grouping)",  verified: false}
-  A10: {family: neural_waveform,        attack_type: tts,    generator: "neural waveform ([BUT] grouping)", verified: false}
-  A11: {family: spectral_inversion,     attack_type: tts,    generator: "Griffin-Lim (recalled, not seen in sources)", verified: false}
+  A08: {family: neural_waveform,        attack_type: tts,    generator: "neural waveform ([RM])", verified: true}
+  A09: {family: source_filter_vocoder,  attack_type: tts,    generator: "vocoder ([RM])",  verified: true}
+  A10: {family: neural_waveform,        attack_type: tts,    generator: "neural waveform ([RM])", verified: true}
+  A11: {family: spectral_inversion,     attack_type: tts,    generator: "Griffin-Lim ([RM])", verified: true}
   A12: {family: neural_waveform,        attack_type: tts,    generator: "RNN + WaveNet",             verified: true}
   A13: {family: waveform_filtering,     attack_type: tts_vc, generator: "TTS + VC, waveform filtering ([XAI]); [SIL] says spectral filtering", verified: true}
   A14: {family: source_filter_vocoder,  attack_type: tts_vc, generator: "RNN + STRAIGHT",            verified: true}

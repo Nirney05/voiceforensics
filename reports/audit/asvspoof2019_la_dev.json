@@ -1,0 +1,156 @@
+{
+  "rows": [
+    {
+      "feature": "duration_s",
+      "genuine_mean": 3.508357339089482,
+      "synthetic_mean": 3.474657183463402,
+      "genuine_median": 3.3870625,
+      "synthetic_median": 3.2655000000000003,
+      "smd": -0.02577311218110724,
+      "ks": 0.10861322669334357,
+      "flag": false
+    },
+    {
+      "feature": "rms_dbfs",
+      "genuine_mean": -18.88066961146909,
+      "synthetic_mean": -18.40634166483182,
+      "genuine_median": -18.72274668522651,
+      "synthetic_median": -18.267819736403517,
+      "smd": 0.2200057613331004,
+      "ks": 0.13186348481596832,
+      "flag": true
+    },
+    {
+      "feature": "processed_rms_dbfs",
+      "genuine_mean": -18.880669617031764,
+      "synthetic_mean": -18.406341669789853,
+      "genuine_median": -18.72274669031917,
+      "synthetic_median": -18.267819736913125,
+      "smd": 0.22000576145910317,
+      "ks": 0.13186348481596832,
+      "flag": true
+    },
+    {
+      "feature": "bandwidth_hz",
+      "genuine_mean": 3922.482093799058,
+      "synthetic_mean": 3797.971749416936,
+      "genuine_median": 3718.75,
+      "synthetic_median": 3500.0,
+      "smd": -0.08314683326275754,
+      "ks": 0.08277864428871656,
+      "flag": false
+    },
+    {
+      "feature": "silence_ratio",
+      "genuine_mean": 0.44226531962098203,
+      "synthetic_mean": 0.3078093658894069,
+      "genuine_median": 0.4430379746835443,
+      "synthetic_median": 0.2789585447438644,
+      "smd": -0.9279604379062912,
+      "ks": 0.4237922170607085,
+      "flag": true
+    },
+    {
+      "feature": "leading_silence_s",
+      "genuine_mean": 0.8092817896389326,
+      "synthetic_mean": 0.4774331718693936,
+      "genuine_median": 0.775,
+      "synthetic_median": 0.325,
+      "smd": -0.6504356222346068,
+      "ks": 0.4253025794237544,
+      "flag": true
+    },
+    {
+      "feature": "trailing_silence_s",
+      "genuine_mean": 0.36822017268445845,
+      "synthetic_mean": 0.3100937387872264,
+      "genuine_median": 0.25,
+      "synthetic_median": 0.275,
+      "smd": -0.1531752693122295,
+      "ks": 0.09459257744664473,
+      "flag": false
+    },
+    {
+      "feature": "clipping_ratio",
+      "genuine_mean": 2.0541443489484017e-05,
+      "synthetic_mean": 2.3253588622337357e-05,
+      "genuine_median": 1.8813790523426123e-05,
+      "synthetic_median": 1.9875973922722212e-05,
+      "smd": 0.2378527119831802,
+      "ks": 0.11203155601894643,
+      "flag": true
+    },
+    {
+      "feature": "dc_offset",
+      "genuine_mean": -4.198927177699084e-09,
+      "synthetic_mean": 7.616830070730195e-07,
+      "genuine_median": 2.414736854916555e-09,
+      "synthetic_median": 1.1641386166161283e-07,
+      "smd": 0.19026699489058244,
+      "ks": 0.16532993507082389,
+      "flag": true
+    },
+    {
+      "feature": "original_sample_rate",
+      "tvd": 0.0,
+      "flag": false
+    },
+    {
+      "feature": "codec",
+      "tvd": 0.0,
+      "flag": false
+    }
+  ],
+  "findings": [
+    {
+      "check": "class_symmetry",
+      "severity": "warning",
+      "message": "rms_dbfs: SMD=+0.22, KS=0.13"
+    },
+    {
+      "check": "class_symmetry",
+      "severity": "warning",
+      "message": "processed_rms_dbfs: SMD=+0.22, KS=0.13"
+    },
+    {
+      "check": "class_symmetry",
+      "severity": "warning",
+      "message": "silence_ratio: SMD=-0.93, KS=0.42"
+    },
+    {
+      "check": "class_symmetry",
+      "severity": "warning",
+      "message": "leading_silence_s: SMD=-0.65, KS=0.43"
+    },
+    {
+      "check": "class_symmetry",
+      "severity": "warning",
+      "message": "clipping_ratio: SMD=+0.24, KS=0.11"
+    },
+    {
+      "check": "class_symmetry",
+      "severity": "warning",
+      "message": "dc_offset: SMD=+0.19, KS=0.17"
+    }
+  ],
+  "n_genuine": 2548,
+  "n_synthetic": 22296,
+  "thresholds": {
+    "smd": 0.2,
+    "ks": 0.15,
+    "tvd": 0.1,
+    "probe_eer": 0.35
+  },
+  "shortcut_probe": {
+    "features": [
+      "duration_s",
+      "leading_silence_s",
+      "trailing_silence_s",
+      "silence_ratio",
+      "rms_dbfs",
+      "bandwidth_hz"
+    ],
+    "eer": 0.32225511302475784,
+    "folds": 5
+  }
+}

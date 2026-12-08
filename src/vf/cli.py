@@ -106,13 +106,14 @@ def cmd_make_splits(a: argparse.Namespace) -> int:
 
     cfg = _cfg(a)
     df = read_manifest(a.manifest)
+    protocol = df  # official results must score every protocol clip, including the short ones
     df = df[df["duration"] >= cfg.audio.min_duration_s].copy()  # too-short clips are excluded for BOTH classes
     lic = load_license_ids(resolve(cfg.paths.license_log))
     cl = _clusters(a.clusters)
     sd = resolve(cfg.paths.splits_dir)
     made = []
     if a.scheme in {"official", "all"} and not (df["split"] == "unassigned").all():
-        made.append(splits.official(df))
+        made.append(splits.official(protocol))
     if a.scheme in {"speaker", "all"}:
         made.append(splits.speaker_grouped(df, a.seed, tuple(a.ratios), cl))
     if a.scheme in {"unseen_gen", "all"}:

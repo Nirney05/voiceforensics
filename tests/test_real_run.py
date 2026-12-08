@@ -44,6 +44,22 @@ def test_real_and_toy_splits_use_separate_folders() -> None:
     assert not any((REPO_ROOT / real).resolve() in p.parents for p in toy_glob)
 
 
+def test_official_split_keeps_every_protocol_clip(tmp_path: Path, toy_manifest: pd.DataFrame) -> None:
+    """Published scores use all protocol clips. Only the project's own splits may drop short ones."""
+    from vf.cli import main
+
+    df, _ = splits.speaker_grouped(toy_manifest, seed=0, ratios=(0.5, 0.25, 0.25))
+    df.loc[df.index[0], "duration"] = 0.5
+    df.to_parquet(tmp_path / "m.parquet")
+    for scheme in ("official", "speaker"):
+        assert main(["--set", f"paths.splits_dir={(tmp_path / 'splits').as_posix()}", "make-splits",
+                     str(tmp_path / "m.parquet"), "--scheme", scheme, "--ratios", "0.5", "0.25", "0.25"]) == 0
+    official, _ = splits.load_split(tmp_path / "splits", "official/official")
+    speaker, _ = splits.load_split(tmp_path / "splits", "speaker/default")
+    assert len(official) == len(df) and official["duration"].min() < 1.0
+    assert speaker["duration"].min() >= 1.0
+
+
 @pytest.mark.slow
 def test_all_stages_on_toy(tmp_path: Path, toy_manifest: pd.DataFrame, toy_dir: Path,
                            monkeypatch: pytest.MonkeyPatch) -> None:
