@@ -1,66 +1,82 @@
 # VoiceForensics
 
-A research pipeline and compact web app that estimates whether speech is **likely genuine**, **likely synthetic**
-(TTS / voice conversion) or **inconclusive**, shows which time regions the models were sensitive to, and reports
-calibrated uncertainty and degradation under noise, compression and unseen generators.
+**Is that voice real?** VoiceForensics scores a recording for signs of synthetic speech (text-to-speech or voice
+conversion). It answers *likely genuine*, *likely synthetic* or *inconclusive*, and shows how it got there.
+
+![Home page, with a spectrogram of the bundled sample](reports/figures/ui/landing.png)
+
+> **Project status.** The models in this repository learned from computer-generated test sounds, not human voices.
+> They show that the pipeline and app work, so don't rely on them for real recordings. Training on real speech
+> (ASVspoof 2019 LA) is prepared, and **those results are still to come**.
 
 It cannot prove authenticity, identify speakers, or serve as legal evidence on its own.
 
-> **Status.** The bundled models and results use a procedurally generated toy corpus with no human speech.
-> They exercise the research pipeline and web app. Real-speech evaluation requires the ASVspoof dataset and
-> pretrained WavLM weights under their own terms. See the `asvspoof2019` profile below.
+## What it does
 
-See [Upgrade delivery](reports/upgrade-delivery.md), [Architecture](docs/architecture.md),
-[API v1](docs/api-v1.md), and [Deployment](docs/deployment.md). The earlier release is covered by [Application verification](reports/fullstack-verification.md) for the end-to-end checks and
-[Rubric verification](reports/rubric-verification.md) for the three-seed toy benchmark.
+- **Compares several models** and shows where they agree. It answers "inconclusive" when the main score is borderline
+  or the models clearly contradict each other.
+- **Shows the score through the recording**, lined up with the waveform and spectrogram.
+- **Stress tests a result** by adding noise, echo, compression or phone-line processing to see if the answer holds.
+- **Protects recordings.** Audio is encrypted while stored and deleted after analysis by default.
+- **Keeps the research honest.** Test data is locked, every use of it is logged, and splits are checked for leakage.
 
-## Quick start
+![Result page with the answer, reasons, score and audio timeline](reports/figures/ui/dashboard.png)
 
-Use Python 3.12 or 3.13, Node.js 22, FFmpeg and libsndfile. Run these commands from the project root.
+**Built with** Python, PyTorch, scikit-learn, FastAPI, Next.js, TypeScript and Tailwind CSS.
+
+## Run it on Windows
+
+Install the tools once, then open a new PowerShell window:
+
+```powershell
+winget install Git.Git astral-sh.uv OpenJS.NodeJS.LTS Gyan.FFmpeg
+```
+
+Download the project, install it and start it:
+
+```powershell
+git clone https://github.com/Nirney05/voiceforensics.git
+cd voiceforensics
+powershell -ExecutionPolicy Bypass -File .\dev.ps1 install
+powershell -ExecutionPolicy Bypass -File .\dev.ps1 demo
+```
+
+The last command opens two windows, one for the API and one for the website. When both are ready, open
+http://localhost:3000 and choose **Analyze sample**. Use `test` or `lint` in place of `demo` to run the checks.
+
+## Run it on Linux or macOS
+
+You need Python 3.12 or 3.13, Node.js 22, FFmpeg and libsndfile.
 
 ```bash
+git clone https://github.com/Nirney05/voiceforensics.git
+cd voiceforensics
 python -m venv .venv
 source .venv/bin/activate
-make install                 # install the pinned dependencies and the vf CLI
-make serve                   # API on port 8000 with the bundled checkpoints and embedded worker
+make install
+make serve      # API on port 8000
 ```
 
-Run `make web` in a second terminal, then open `http://localhost:3000`. The web server forwards `/api/v1` requests to the API. To use a different backend port, set `API_PORT` to the same value for `make serve`
-and `make web`. Set `VF_API_BASE` at build time when building the web app directly for a different backend.
+Run `make web` in a second terminal, then open http://localhost:3000. `make test` runs the Python tests.
+For Docker, PostgreSQL and other settings, see [Deployment](docs/deployment.md).
 
-With the virtual environment active, `make test` runs the Python suite and `make demo-e2e` generates the toy
-corpus if it is absent and sends three sample clips through the running API. `make reproduce-toy` retrains the
-toy models and regenerates `reports/results/toy/headline.md`.
+## Results so far
 
-The upload page starts with all registered models selected. Choose individual models before submitting to run a
-subset. By default the server deletes audio after analysis. Choose a retention window on the upload page to use
-the robustness lab. The analysis dashboard reads recording availability from the API. Deleting a recording from
-the dashboard also clears its local playback copy. The workspace lets the originating browser session reopen results and export reports. Privacy settings end that session and schedule its data for deletion.
+These are results on **generated test sounds only**, with a 32-clip test set and three training runs per model. The best
+model had a 12.5% equal error rate and the worst 43.8%, where guessing scores 50%. Combining models didn't give a
+clear improvement. See the [full tables](reports/results/toy/headline.md), or the Research page in the app.
 
-To run the Docker stack, set `VF_ENCRYPTION_KEY` as shown in `docker-compose.yml` and run `make docker-up`.
-The migration service upgrades PostgreSQL before the API and worker run. The images use the bundled toy registry and checkpoints from the project directory.
+`make reproduce-toy` retrains these models and regenerates the tables.
 
-Real data (after downloading ASVspoof 2019 LA, see `data/README.md`):
+## Real speech
 
-```bash
-vf -c configs/data/asvspoof2019_la.yaml build-manifest asvspoof2019_la --root data/raw/LA \
-   --out data/manifests/asvspoof2019_la.parquet --workers 8
-make reproduce               # = vf reproduce --profile asvspoof2019  (official partitions, 5 seeds, real WavLM)
-```
+The ASVspoof 2019 LA dataset isn't included. [data/README.md](data/README.md) explains how to download and prepare it.
+Two ways to train on it are set up:
 
-## Original toy-corpus measurements (2 CPUs, no GPU)
+- `vf real-run`: a smaller, resumable run sized for a laptop GPU
+- `make reproduce`: the full five-seed run
 
-- `vf reproduce --profile toy` ran from an empty state in about 26 minutes; a second independent run reproduced
-  every table to the last digit (deterministic CPU training, identical split hashes).
-- Demo API with three toy models: a clear-genuine, a clear-synthetic and an ambiguous clip came back as
-  likely genuine / likely synthetic / inconclusive; 24 concurrent uploads at concurrency 8 finished in 4.6 s.
-  Robustness lab finding on toy: MP3 at 32 kbps pushed the genuine clip from P(synth) 0.17 to 0.98, the
-  "compression read as synthesis" failure mode the literature also reports.
-- These original measurements excluded Docker builds, real-speech evaluation, and pretrained WavLM. Run records
-  show `code_commit: nogit` until the repository has its first commit.
-
-The `runs/` folder in the release archive ships only the three seed-1 toy checkpoints listed in `models/registry.yaml` so `make serve`
-works immediately; `make reproduce-toy` regenerates everything.
+ASVspoof 2019 predates current voice cloning, so good results on it won't prove that modern fakes are detected.
 
 ## What is where
 
@@ -82,8 +98,8 @@ src/vf/eval/        EER / AUC / F1 / ECE, t-DCF, bootstrap + paired tests + seed
 src/vf/xai/         segment timeline (max / smoothed / consistency), IG (two baselines), Grad-CAM, occlusion,
                     randomised-weights and deletion sanity checks, caveat text
 src/vf/serve/       FastAPI app, Pydantic schemas, DB entities, encrypted storage, queue worker, retention sweeper
-web/                Next.js + TypeScript + Tailwind: landing, upload, dashboard, WaveSurfer visualiser,
-                    model comparison, robustness lab, persistent disclaimer
+web/                Next.js + TypeScript + Tailwind: home, upload, results with audio timeline, model comparison,
+                    stress test, history, research results and privacy controls
 reports/            protocol.md, literature.md, lcnn_deviations.md, rubric_scorecard.md, risk_register.md,
                     go_no_go.md, templates/, audit/, registry/ (experiment log), locked/ (test access log), results/
 tests/              unit, leakage, integration and API contract tests
@@ -102,6 +118,10 @@ tests/              unit, leakage, integration and API contract tests
 - API responses use the three neutral states only and always carry the disclaimer; logs never contain request
   bodies; stored audio is encrypted and never served back.
 
-## Rubric self-assessment
+## More detail
 
-See `reports/rubric_scorecard.md` (honest scores, including what is capped until real data is run).
+[Architecture](docs/architecture.md) · [API](docs/api-v1.md) · [Deployment](docs/deployment.md) ·
+[Research protocol](reports/protocol.md) · [Release checklist](reports/go_no_go.md) ·
+[Self-assessment](reports/rubric_scorecard.md)
+
+Dataset licenses are listed in [data/license_log.yaml](data/license_log.yaml).
