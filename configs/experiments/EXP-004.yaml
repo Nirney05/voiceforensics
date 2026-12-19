@@ -1,0 +1,4 @@
+# Late fusion has no trainable parameters of its own: it combines the CALIBRATED clip probabilities of the
+# EXP-001 and EXP-002 runs (same seed) with a weight `a` chosen on validation (vf.models.fusion.choose_late_weight).
+experiment: {id: EXP-004, name: late_fusion, split: speaker/default}
+model: {name: late_fusion, lfcc_run: EXP-001/lfcc_lcnn, ssl_run: EXP-002/wavlm_frozen_mlp}

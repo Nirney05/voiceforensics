@@ -1,0 +1,46 @@
+models:
+- name: lr_lfcc
+  version: asvspoof2019-laptop-seed1
+  run_dir: runs/research/asvspoof2019/EXP-010/lr_lfcc/seed1
+  primary: false
+  scope: research
+  checkpoint_sha256: f0f669c02d2882f66e8bfafa702d303972efbb6d79c6baf2ca53faf033aad550
+  run_sha256: 661dbd7ffc89897fdeb0df28d3f08e1a148f677f2c01236da71d92a02f85dc42
+  trained_on: ASVspoof 2019 LA (official/official)
+  note: Research model. Not validated on recordings outside this dataset.
+- name: lfcc_lcnn
+  version: asvspoof2019-laptop-seed1
+  run_dir: runs/research/asvspoof2019/EXP-001/lfcc_lcnn/seed1
+  primary: false
+  scope: research
+  checkpoint_sha256: c3c635417275d9c8a80bb53c70e211eb565066532cbeb683bdd2e054a84a376a
+  run_sha256: e2587db42fa9f86b62f7c8b149c66e1d8974349b8964cea4553c39c02cb3c479
+  trained_on: ASVspoof 2019 LA (official/official)
+  note: Research model. Not validated on recordings outside this dataset.
+- name: lfcc_lcnn_aug
+  version: asvspoof2019-laptop-seed1
+  run_dir: runs/research/asvspoof2019/EXP-001/lfcc_lcnn_aug/seed1
+  primary: false
+  scope: research
+  checkpoint_sha256: dd28706fbdf9d544e17fd63f24962fff5208d574e56b7d0049fb8f34f3fd3e9e
+  run_sha256: e686d4b744b5de2a8e443cc55f380af06bb25039e5a66b88e7b3b2ad454b6783
+  trained_on: ASVspoof 2019 LA (official/official)
+  note: Research model. Not validated on recordings outside this dataset.
+- name: wavlm_frozen_mlp
+  version: asvspoof2019-laptop-seed1
+  run_dir: runs/research/asvspoof2019/EXP-002/wavlm_frozen_mlp/seed1
+  primary: false
+  scope: research
+  checkpoint_sha256: f0fc00af43d922437661ffdfca622fa3e01b68ac36506bb544eac2d3a4bd8842
+  run_sha256: fd0c6a22c6be79e15ab9c1ab3044b111a4ff3f851c5e014774ca90e32ba355e2
+  trained_on: ASVspoof 2019 LA (official/official)
+  note: Research model. Not validated on recordings outside this dataset.
+- name: fusion_concat
+  version: asvspoof2019-laptop-seed1
+  run_dir: runs/research/asvspoof2019/EXP-003/fusion_concat/seed1
+  primary: true
+  scope: research
+  checkpoint_sha256: 851025153897af8be3c13de3118493a79cf62bab5314f04cb230f5959d0b4706
+  run_sha256: 8594df22a0be8b38527f02d1a4c30d357aa03ce64187ff886b13f32a0ce193cf
+  trained_on: ASVspoof 2019 LA (official/official)
+  note: Research model. Not validated on recordings outside this dataset.

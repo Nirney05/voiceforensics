@@ -1,0 +1,10 @@
+# LFCC-LCNN reproduction (ASVspoof 2021 baseline B3 description: LFCC 20 ms / 10 ms + deltas, LCNN, BLSTM,
+# average pooling). Deviations: reports/lcnn_deviations.md
+features:
+  lfcc: {n: 20, win_ms: 20, hop_ms: 10, n_fft: 512, n_filter: 20, deltas: true}
+model:
+  name: lcnn
+  feature: lfcc
+  params: {dropout: 0.7}
+train:
+  lr_head: 3.0e-4

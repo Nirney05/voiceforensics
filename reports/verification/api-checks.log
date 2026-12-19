@@ -1,0 +1,9 @@
+test -f data/raw/toy/meta.csv || make toy-data
+python scripts/demo_e2e.py --api http://127.0.0.1:8100
+health: {'status': 'ok', 'models_loaded': 3, 'version': '0.1.0'}
+clear_genuine    -> likely_genuine    P(synth)=0.171  [lfcc_lcnn=0.17/likely_genuine, cnn_logmel=0.49/likely_genuine, svm_lfcc=0.22/likely_genuine]  windows=1 regions=1  mp3@32k: 0.17 -> 0.98
+clear_synthetic  -> likely_synthetic  P(synth)=0.924  [lfcc_lcnn=0.92/likely_synthetic, cnn_logmel=0.62/likely_synthetic, svm_lfcc=0.98/likely_synthetic]  windows=1 regions=1  mp3@32k: 0.92 -> 1.00
+ambiguous        -> inconclusive      P(synth)=0.237  [lfcc_lcnn=0.24/inconclusive, cnn_logmel=0.56/likely_genuine, svm_lfcc=0.29/inconclusive]  windows=2 regions=1  mp3@32k: 0.24 -> 0.95
+disclaimer: Outputs are statistical estimates from research models, not proof of authenticity or synthesis. The tool cannot identify speakers and must not be used as legal evidence on its own.
+python scripts/loadtest.py --api http://127.0.0.1:8100 --concurrency 8 --requests 32
+32/32 done in 22.9s; end-to-end latency median 5.10s, max 6.80s (measured, concurrency 8)

@@ -1,0 +1,23 @@
+# Models the app serves (scripts/run_app.sh). Fusion decides; WavLM is a second opinion.
+# Both were trained with added echo and noise (EXP-021, EXP-022); the owner chose them on 2026-12-20.
+# To go back to the models trained on clean audio:
+#   VF_MODEL_REGISTRY=models/registry-app-original.yaml scripts/run_app.sh
+models:
+- name: fusion_concat_robust
+  version: asvspoof2019-robust-seed1
+  run_dir: runs/research/asvspoof2019/EXP-021/fusion_concat_robust/seed1
+  primary: true
+  scope: research
+  checkpoint_sha256: 13936c888674920ce9677829cbfbefe14577b6004c01f285b394e2d58535e134
+  run_sha256: 7459f44a9b5717ead032110ffc14aed2a8c50114d306ba7136a64b5172ee8bf9
+  trained_on: ASVspoof 2019 LA (official/official) with simulated echo and noise
+  note: Research model. On In-the-Wild recordings it still makes many mistakes (reports/v3/in_the_wild.csv).
+- name: wavlm_frozen_mlp_robust
+  version: asvspoof2019-robust-seed1
+  run_dir: runs/research/asvspoof2019/EXP-022/wavlm_frozen_mlp_robust/seed1
+  primary: false
+  scope: research
+  checkpoint_sha256: 4dd9f9ab7b8b28a255e3465693c156cfab0102e51721d1e62d7095e5b77ad264
+  run_sha256: c4ca63f735e58f480f06a57a919c136b779b0219c00cafaadc064a1beef8d81f
+  trained_on: ASVspoof 2019 LA (official/official) with simulated echo and noise
+  note: Research model. On In-the-Wild recordings it still makes many mistakes (reports/v3/in_the_wild.csv).

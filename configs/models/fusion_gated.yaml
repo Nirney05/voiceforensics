@@ -1,0 +1,9 @@
+model:
+  name: fusion
+  feature: lfcc
+  ssl_checkpoint: microsoft/wavlm-base-plus
+  params: {strategy: gated, d: 128, modality_dropout: 0.0}
+features:
+  lfcc: {n: 20, win_ms: 20, hop_ms: 10, n_fft: 512, n_filter: 20, deltas: true}
+train:
+  lr_head: 3.0e-4

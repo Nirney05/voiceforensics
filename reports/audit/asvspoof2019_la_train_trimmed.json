@@ -1,0 +1,126 @@
+{
+  "rows": [
+    {
+      "feature": "duration_s",
+      "genuine_mean": 2.314628512596899,
+      "synthetic_mean": 2.5894069901315793,
+      "genuine_median": 2.2,
+      "synthetic_median": 2.3,
+      "smd": 0.24447369891508677,
+      "ks": 0.10028865769073847,
+      "flag": true
+    },
+    {
+      "feature": "rms_dbfs",
+      "genuine_mean": -17.08992119604093,
+      "synthetic_mean": -17.19610643014376,
+      "genuine_median": -17.008149099376123,
+      "synthetic_median": -17.165170570113595,
+      "smd": -0.05159136766263389,
+      "ks": 0.06339453284373725,
+      "flag": false
+    },
+    {
+      "feature": "bandwidth_hz",
+      "genuine_mean": 4009.5264050387595,
+      "synthetic_mean": 3794.663514254386,
+      "genuine_median": 3781.25,
+      "synthetic_median": 3562.5,
+      "smd": -0.15391597128591705,
+      "ks": 0.07294369645042836,
+      "flag": false
+    },
+    {
+      "feature": "silence_ratio",
+      "genuine_mean": 0.1295717723062569,
+      "synthetic_mean": 0.08780260347631749,
+      "genuine_median": 0.09446710861805202,
+      "synthetic_median": 0.056910569105691054,
+      "smd": -0.3798453053324342,
+      "ks": 0.18236434108527133,
+      "flag": true
+    },
+    {
+      "feature": "leading_silence_s",
+      "genuine_mean": 0.004321705426356589,
+      "synthetic_mean": 0.0051260964912280705,
+      "genuine_median": 0.0,
+      "synthetic_median": 0.0,
+      "smd": 0.016725358080180133,
+      "ks": 0.026863525091799345,
+      "flag": false
+    },
+    {
+      "feature": "trailing_silence_s",
+      "genuine_mean": 0.002209302325581396,
+      "synthetic_mean": 0.0037302631578947374,
+      "genuine_median": 0.0,
+      "synthetic_median": 0.0,
+      "smd": 0.04455617900040849,
+      "ks": 0.026517747858017193,
+      "flag": false
+    },
+    {
+      "feature": "clipping_ratio",
+      "genuine_mean": 3.2378161876621707e-05,
+      "synthetic_mean": 3.4380440397629666e-05,
+      "genuine_median": 2.9069767441860467e-05,
+      "synthetic_median": 2.808988764044944e-05,
+      "smd": 0.08394090805809669,
+      "ks": 0.09069971440228476,
+      "flag": false
+    },
+    {
+      "feature": "dc_offset",
+      "genuine_mean": -6.582257857065181e-08,
+      "synthetic_mean": 3.3304413363245594e-08,
+      "genuine_median": 1.4808355652817795e-09,
+      "synthetic_median": 4.235896300386344e-09,
+      "smd": 0.03110268221547147,
+      "ks": 0.032179722562219515,
+      "flag": false
+    },
+    {
+      "feature": "original_sample_rate",
+      "tvd": 0.0,
+      "flag": false
+    },
+    {
+      "feature": "codec",
+      "tvd": 0.0,
+      "flag": false
+    }
+  ],
+  "findings": [
+    {
+      "check": "class_symmetry",
+      "severity": "warning",
+      "message": "duration_s: SMD=+0.24, KS=0.10"
+    },
+    {
+      "check": "class_symmetry",
+      "severity": "warning",
+      "message": "silence_ratio: SMD=-0.38, KS=0.18"
+    }
+  ],
+  "n_genuine": 2580,
+  "n_synthetic": 22800,
+  "thresholds": {
+    "smd": 0.2,
+    "ks": 0.15,
+    "tvd": 0.1,
+    "probe_eer": 0.35
+  },
+  "shortcut_probe": {
+    "features": [
+      "duration_s",
+      "leading_silence_s",
+      "trailing_silence_s",
+      "silence_ratio",
+      "rms_dbfs",
+      "bandwidth_hz"
+    ],
+    "eer": 0.4096491228070176,
+    "folds": 5
+  }
+}

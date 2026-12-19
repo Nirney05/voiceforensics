@@ -1,0 +1,12 @@
+# Fusion trained on clean clips plus distorted copies (echo, noise, narrow band, level, tone).
+# Echo times and noise levels differ from the robustness suite (0.3/0.6/0.9 s; 20/10/0 dB), so the suite tests values
+# the model has not trained on. Both still use the same simulated echo and noise, not real rooms.
+inherits: [configs/models/fusion_concat.yaml]
+experiment: {id: EXP-021, name: fusion_concat_robust, split: speaker/default}
+augment:
+  enabled: true
+  views: 4
+  p: 0.5
+  ops: [reverb, noise, band_limit, gain, mild_filter]
+  rir: {rt60_s: [0.2, 0.45, 0.75, 1.0]}
+  snr_db: [25, 15, 5, 2]

@@ -1,0 +1,287 @@
+{
+  "name": "cnn_logmel",
+  "exp_id": "EXP-011",
+  "seed": 1,
+  "kind": "features",
+  "model_cfg": {
+    "name": "cnn",
+    "feature": "logmel",
+    "params": {
+      "channels": [
+        32,
+        64,
+        128
+      ],
+      "dropout": 0.3
+    }
+  },
+  "config": {
+    "abstention": {
+      "min_support": 5,
+      "target_risk": 0.05
+    },
+    "audio": {
+      "amplitude_policy": "none",
+      "channels": 1,
+      "min_duration_s": 1.0,
+      "overlap_s": 1.0,
+      "pad_policy": "repeat",
+      "resample": {
+        "beta": 14.769656459379492,
+        "lowpass_filter_width": 64,
+        "method": "sinc_interp_kaiser",
+        "rolloff": 0.9475937167399596
+      },
+      "sample_rate": 16000,
+      "segment_s": 4.0,
+      "short_clip_s": 2.0,
+      "silence_frame_ms": 25.0,
+      "silence_threshold_dbfs": -50.0,
+      "target_peak": 0.95,
+      "target_rms_dbfs": -23.0
+    },
+    "augment": {
+      "band_limit_hz": [
+        [
+          300.0,
+          3400.0
+        ],
+        [
+          50.0,
+          7000.0
+        ]
+      ],
+      "enabled": false,
+      "gain_db": [
+        -6.0,
+        6.0
+      ],
+      "mild_filter_db": 3.0,
+      "mp3_kbps": [
+        128,
+        64,
+        32
+      ],
+      "noise_dir": null,
+      "noise_types": [
+        "white",
+        "pink",
+        "brown"
+      ],
+      "ops": [
+        "noise",
+        "reverb",
+        "mp3",
+        "band_limit",
+        "gain",
+        "mild_filter"
+      ],
+      "p": 0.5,
+      "rir": {
+        "rir_dir": null,
+        "rt60_s": [
+          0.3,
+          0.6,
+          0.9
+        ]
+      },
+      "same_for_both_classes": true,
+      "snr_db": [
+        20.0,
+        10.0,
+        0.0
+      ]
+    },
+    "data": {
+      "builder": "toy"
+    },
+    "eval": {
+      "bootstrap": 300,
+      "ci_level": 0.95,
+      "ece_bins": 15,
+      "positive_class": "synthetic",
+      "primary": "eer",
+      "secondary": [
+        "auc",
+        "f1",
+        "ece"
+      ],
+      "threshold_from": "validation"
+    },
+    "experiment": {
+      "id": "EXP-011",
+      "name": "cnn_logmel",
+      "notes": "",
+      "split": "speaker/default"
+    },
+    "features": {
+      "cqcc": {
+        "bins_per_octave": 12,
+        "deltas": true,
+        "hop_length": 128,
+        "n": 20,
+        "n_octaves": 8,
+        "resample_period": 16
+      },
+      "lfcc": {
+        "deltas": true,
+        "hop_ms": 10.0,
+        "n": 20,
+        "n_fft": 512,
+        "n_filter": 20,
+        "win_ms": 25.0
+      },
+      "logmel": {
+        "hop_ms": 10.0,
+        "n_fft": 512,
+        "n_mels": 80,
+        "win_ms": 25.0
+      },
+      "mfcc": {
+        "deltas": true,
+        "hop_ms": 10.0,
+        "n": 20,
+        "n_fft": 512,
+        "n_mels": 40,
+        "win_ms": 25.0
+      }
+    },
+    "model": {
+      "feature": "logmel",
+      "name": "cnn",
+      "params": {
+        "channels": [
+          32,
+          64,
+          128
+        ],
+        "dropout": 0.3
+      }
+    },
+    "paths": {
+      "audio_root": "data/raw/toy",
+      "feature_cache": "cache/features",
+      "license_log": "data/license_log.yaml",
+      "locked_dir": "reports/locked",
+      "manifest": "data/manifests/toy.parquet",
+      "registry": "reports/registry/experiments.jsonl",
+      "runs_dir": "runs",
+      "splits_dir": "data/splits"
+    },
+    "tracking": {
+      "backend": "jsonl",
+      "mlflow_uri": null
+    },
+    "train": {
+      "amp": true,
+      "balance": "auto",
+      "batch_size": 16,
+      "clip_aggregation": "mean",
+      "early_stop_patience": 4,
+      "epochs": 12,
+      "grad_clip": 5.0,
+      "imbalance_threshold": 3.0,
+      "loss": "ce",
+      "lr_encoder": 2e-05,
+      "lr_head": 0.0001,
+      "max_train_segments_per_clip": 1,
+      "num_workers": 0,
+      "optimizer": "adamw",
+      "scheduler": "plateau",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "warmup_steps": 0,
+      "weight_decay": 0.0001
+    }
+  },
+  "checkpoint": "best.pt",
+  "checkpoint_sha256": "713446dd0093f60e3a1563ee022ddc47af4ad5cefc1270b61f7ab1be62047f00",
+  "calibration": {
+    "method": "temperature",
+    "temperature": 2.0631259187333515,
+    "fitted_on": "val"
+  },
+  "three_state": {
+    "t_low": 0.5698015675374843,
+    "t_high": 0.6129619213418868,
+    "target_risk": 0.05,
+    "fitted_on": "val"
+  },
+  "val_threshold_p": 0.594224253945346,
+  "val_metrics": {
+    "val_eer": 0.1875,
+    "val_ece_raw": 0.28992158192661266,
+    "val_ece_calibrated": 0.31106090756246374,
+    "temperature": 2.0631259187333515,
+    "best_epoch": 4,
+    "epochs_run": 9
+  },
+  "split_name": "speaker/default",
+  "split_hash": "0557af25c2770823eee34ad355952bff8db92bf3d02115c28c878f8e0822ca47",
+  "preprocessing_version": "pp1-2c32157cfc",
+  "ssl_shape": null,
+  "ssl_checkpoint": null,
+  "version": "0.1.0",
+  "extra": {
+    "history": [
+      {
+        "epoch": 0,
+        "train_loss": 0.7409555539488792,
+        "val_eer": 0.5,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 1,
+        "train_loss": 0.6938259974122047,
+        "val_eer": 0.5,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.6442034766077995,
+        "val_eer": 0.5,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6619677618145943,
+        "val_eer": 0.4375,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.6321060359477997,
+        "val_eer": 0.1875,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.5937889814376831,
+        "val_eer": 0.1875,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.5712207965552807,
+        "val_eer": 0.1875,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.5492779053747654,
+        "val_eer": 0.1875,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.48824385181069374,
+        "val_eer": 0.25,
+        "lr": 5e-05
+      }
+    ],
+    "balance": "none"
+  }
+}

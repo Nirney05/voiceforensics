@@ -1,0 +1,22 @@
+# Models the app serves (scripts/run_app.sh). Fusion decides; WavLM is a second opinion.
+# The weaker models are left out: on dev they contradict Fusion so often that 69 % of genuine clips would come back
+# inconclusive (10.8 % with this pair). Entries are copied from registry-asvspoof2019.yaml.
+models:
+- name: fusion_concat
+  version: asvspoof2019-laptop-seed1
+  run_dir: runs/research/asvspoof2019/EXP-003/fusion_concat/seed1
+  primary: true
+  scope: research
+  checkpoint_sha256: 851025153897af8be3c13de3118493a79cf62bab5314f04cb230f5959d0b4706
+  run_sha256: 8594df22a0be8b38527f02d1a4c30d357aa03ce64187ff886b13f32a0ce193cf
+  trained_on: ASVspoof 2019 LA (official/official)
+  note: Research model. Not validated on recordings outside this dataset.
+- name: wavlm_frozen_mlp
+  version: asvspoof2019-laptop-seed1
+  run_dir: runs/research/asvspoof2019/EXP-002/wavlm_frozen_mlp/seed1
+  primary: false
+  scope: research
+  checkpoint_sha256: f0fc00af43d922437661ffdfca622fa3e01b68ac36506bb544eac2d3a4bd8842
+  run_sha256: fd0c6a22c6be79e15ab9c1ab3044b111a4ff3f851c5e014774ca90e32ba355e2
+  trained_on: ASVspoof 2019 LA (official/official)
+  note: Research model. Not validated on recordings outside this dataset.

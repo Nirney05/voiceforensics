@@ -1,0 +1,5 @@
+WAV: accepted, analyzed with three models, and deleted after analysis.
+MP3: accepted, analyzed with three models, and deleted after analysis.
+FLAC: accepted, analyzed with three models, and deleted after analysis.
+0.5 second upload: HTTP 422 as expected.
+121 second upload: HTTP 422 as expected.

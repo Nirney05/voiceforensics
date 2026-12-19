@@ -1,0 +1,4 @@
+model:
+  name: classical
+  feature: lfcc        # rerun with mfcc / cqcc on identical splits for the feature comparison
+  params: {kind: svm}  # lr | rf | svm ; grids in vf/models/classical.py, searched on validation only

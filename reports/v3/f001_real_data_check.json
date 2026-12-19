@@ -1,0 +1,13 @@
+{
+  "old_unweighted": {
+    "genuine_recall": 0.6832810047095761,
+    "spoof_recall": 0.965913168281306,
+    "n": 24844
+  },
+  "new_weighted": {
+    "genuine_recall": 0.8877551020408163,
+    "spoof_recall": 0.8910118406889128,
+    "n": 24844
+  },
+  "new_val_eer": 0.11060279870828849
+}

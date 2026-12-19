@@ -1,0 +1,10 @@
+baseline_rows: 42 rows over 14 models and three seeds
+ablation_rows: 15 rows over 5 models and three seeds
+All six paired comparisons use the validation-selected branch.
+270 robustness rows across 18 conditions including clean.
+Completed four unseen-generator rotations with two models and two seeds per rotation.
+328 unique protected evaluations logged.
+4/42 baseline rows match the shipped EER, AUC, F1 and ECE within 1e-10.
+Shortcut probe EER 0.450
+Measured OOD AUROC 1.000
+Paired rows with confidence interval entirely below zero: 0

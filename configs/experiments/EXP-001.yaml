@@ -1,0 +1,2 @@
+inherits: [configs/models/lcnn.yaml]
+experiment: {id: EXP-001, name: lfcc_lcnn, split: speaker/default}

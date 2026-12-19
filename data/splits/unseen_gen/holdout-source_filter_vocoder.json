@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "test": {
+      "0": 16,
+      "1": 16
+    },
+    "train": {
+      "0": 67,
+      "1": 48
+    },
+    "unused": {
+      "1": 20
+    },
+    "val": {
+      "0": 16,
+      "1": 12
+    }
+  },
+  "fold": "holdout-source_filter_vocoder",
+  "held_out_families": [
+    "source_filter_vocoder"
+  ],
+  "params": {
+    "ratios": [
+      0.7,
+      0.15,
+      0.15
+    ]
+  },
+  "scheme": "unseen_gen",
+  "seed": 0,
+  "split_hash": "715b7dfbe819befc97a723c461bc5e563710d46d4668021ac31742963e86a507"
+}

@@ -1,0 +1,7 @@
+# In-the-Wild (external test only, never for training, selection or thresholds). Licence: data/license_log.yaml.
+inherits: [configs/data/asvspoof2019_la.yaml]   # same preprocessing as the trained models
+paths:
+  audio_root: data/raw/in_the_wild
+  manifest: data/manifests/in_the_wild.parquet
+  splits_dir: data/splits/in_the_wild
+data: {builder: in_the_wild, asv_scores_dir: null}

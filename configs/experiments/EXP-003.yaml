@@ -1,0 +1,2 @@
+inherits: [configs/models/fusion_concat.yaml]
+experiment: {id: EXP-003, name: fusion_concat, split: speaker/default}

@@ -1,0 +1,4 @@
+PASS unauthenticated access, same-origin policy, cross-session reads/writes, owner history and idempotency
+PASS reclaimed worker lease on attempt 2, fenced stale writer, 3 committed segment rows
+PASS authorized report and robustness, selective deletion, session revocation and database purge
+PASS 24 one-model analysis jobs, 8 concurrent sessions, 18.44s wall, median 6.02s, p95 8.15s

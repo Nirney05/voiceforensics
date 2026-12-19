@@ -1,0 +1,2 @@
+inherits: [configs/models/fusion_gated.yaml]
+experiment: {id: EXP-020, name: fusion_gated, split: speaker/default}

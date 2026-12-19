@@ -1,0 +1,8 @@
+Node.js v24.22.3 and Next.js 16.5.0
+PASS npm run lint
+PASS npm run typecheck
+PASS npm run build; production routes /, /workspace, /upload, /analysis/[id], /robustness/[audioId], /models, /research and /settings/privacy
+PASS npm audit --omit=dev --audit-level=high; found 0 vulnerabilities
+PASS make api-contract; SHA-256 a5e620dc91ba2d015938505f63226ee29dd63770e1731783072d38b3ae5e4452
+PASS strict, HTTP-only, Secure cookies through the web proxy
+PASS docker compose config -q

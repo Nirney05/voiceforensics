@@ -1,0 +1,28 @@
+{
+  "counts": {
+    "test": {
+      "0": 16,
+      "1": 16
+    },
+    "train": {
+      "0": 67,
+      "1": 64
+    },
+    "val": {
+      "0": 16,
+      "1": 16
+    }
+  },
+  "fold": "default",
+  "held_out_families": [],
+  "params": {
+    "ratios": [
+      0.7,
+      0.15,
+      0.15
+    ]
+  },
+  "scheme": "speaker",
+  "seed": 0,
+  "split_hash": "0557af25c2770823eee34ad355952bff8db92bf3d02115c28c878f8e0822ca47"
+}

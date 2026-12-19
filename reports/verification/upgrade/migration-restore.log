@@ -1,0 +1,5 @@
+0002
+27
+0002
+PASS PostgreSQL 16 dump/restore and concurrent schema migration
+PASS adoption of previous SQLite schema, quarantined legacy ownership and pending job.

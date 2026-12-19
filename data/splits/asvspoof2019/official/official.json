@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "test": {
+      "0": 7355,
+      "1": 63882
+    },
+    "train": {
+      "0": 2580,
+      "1": 22800
+    },
+    "val": {
+      "0": 2548,
+      "1": 22296
+    }
+  },
+  "fold": "official",
+  "held_out_families": [],
+  "params": {},
+  "scheme": "official",
+  "seed": null,
+  "split_hash": "7c8c220c7e83a3c61a04f41499c871c75977fe31a817b90305e297a19105f7b5"
+}

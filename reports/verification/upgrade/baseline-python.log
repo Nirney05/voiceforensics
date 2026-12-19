@@ -1,0 +1,8 @@
+ruff check src tests scripts
+All checks passed!
+mypy
+Success: no issues found in 69 source files
+pytest
+........................................................................ [ 71%]
+.............................                                            [100%]
+101 passed in 85.96s (0:01:25)

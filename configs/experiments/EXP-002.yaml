@@ -1,0 +1,2 @@
+inherits: [configs/models/wavlm_frozen.yaml]
+experiment: {id: EXP-002, name: wavlm_frozen_mlp, split: speaker/default}

@@ -1,0 +1,6 @@
+# Toy corpus (procedurally generated; no human speech). Smoke tests and demo only.
+paths:
+  audio_root: data/raw/toy
+  manifest: data/manifests/toy.parquet
+data:
+  builder: toy

@@ -1,0 +1,16 @@
+# ASVspoof 2019 LA. Download LA.zip yourself from Edinburgh DataShare (ODC-By 1.0); see data/README.md.
+paths:
+  audio_root: data/raw/LA          # contains ASVspoof2019_LA_{train,dev,eval}/ and ASVspoof2019_LA_cm_protocols/
+  manifest: data/manifests/asvspoof2019_la.parquet
+  splits_dir: data/splits/asvspoof2019   # kept apart from the toy splits, which reuse the same fold names
+  runs_dir: runs/research/asvspoof2019
+  registry: reports/registry/asvspoof2019.jsonl
+data:
+  builder: asvspoof2019_la
+  asv_scores_dir: data/raw/LA/ASVspoof2019_LA_asv_scores   # needed for min t-DCF
+audio:
+  # F-002: genuine 2019 LA clips carry more leading silence. Trimming moved the nuisance-only probe EER from 0.351 to
+  # 0.410 on train (reports/audit/asvspoof2019_la_train{,_trimmed}.md). Pauses inside clips still differ.
+  trim_silence: true
+train:
+  num_workers: 8   # parallel loading; same clips and order as 0 workers. 10+ was no faster on the 12-thread laptop

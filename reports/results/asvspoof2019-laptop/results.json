@@ -1,0 +1,1020 @@
+{
+  "dataset": "ASVspoof 2019 LA",
+  "split": "official/official",
+  "n_test": 71237,
+  "primary": "fusion_concat",
+  "rows": [
+    {
+      "model": "Logistic regression (LFCC)",
+      "seed": 1,
+      "eer": 0.2839453993300147,
+      "auc": 0.7920034710496459,
+      "f1": 0.7354860005436683,
+      "ece": 0.3687593877071228,
+      "coverage": 0.774962449288993,
+      "selective_risk": 0.06140636887294859,
+      "eer_ci_lo": 0.26139823415299346,
+      "eer_ci_hi": 0.30346182302761593
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": 1,
+      "eer": 0.16084296397008838,
+      "auc": 0.9204913637612482,
+      "f1": 0.8464969918023262,
+      "ece": 0.22272056474541702,
+      "coverage": 0.9964063618625153,
+      "selective_risk": 0.0791620292754399,
+      "eer_ci_lo": 0.14545360007706323,
+      "eer_ci_hi": 0.17761635468391515
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": 2,
+      "eer": 0.19149369149369144,
+      "auc": 0.8931188581871006,
+      "f1": 0.7914590747330961,
+      "ece": 0.2922442089761188,
+      "coverage": 0.8920364417367379,
+      "selective_risk": 0.048956661316211875,
+      "eer_ci_lo": 0.17269613738574052,
+      "eer_ci_hi": 0.209328974484892
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": 3,
+      "eer": 0.17797416723317472,
+      "auc": 0.9026471967956045,
+      "f1": 0.8355875731652409,
+      "ece": 0.2979894034172782,
+      "coverage": 0.9560340834117103,
+      "selective_risk": 0.06795389472138609,
+      "eer_ci_lo": 0.1605846000327944,
+      "eer_ci_hi": 0.1970505389426698
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "seed": 1,
+      "eer": 0.1805574439157036,
+      "auc": 0.9076778307965883,
+      "f1": 0.7485609093299828,
+      "ece": 0.21049943613550998,
+      "coverage": 0.9968555666297009,
+      "selective_risk": 0.10113641164293861,
+      "eer_ci_lo": 0.16566553105014642,
+      "eer_ci_hi": 0.19408186948232717
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": 1,
+      "eer": 0.06621346023113528,
+      "auc": 0.9812508450797424,
+      "f1": 0.8908750130158619,
+      "ece": 0.06509589976158488,
+      "coverage": 1.0,
+      "selective_risk": 0.06450299703805606,
+      "eer_ci_lo": 0.059755075209917866,
+      "eer_ci_hi": 0.07378757745720278
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": 2,
+      "eer": 0.08068000375692685,
+      "auc": 0.9728068274504502,
+      "f1": 0.881949546901788,
+      "ece": 0.07150679957516971,
+      "coverage": 1.0,
+      "selective_risk": 0.07745974704156548,
+      "eer_ci_lo": 0.0729466854054947,
+      "eer_ci_hi": 0.0908076125156278
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": 3,
+      "eer": 0.06872045333583798,
+      "auc": 0.9791658656167362,
+      "f1": 0.8871612268528595,
+      "ece": 0.09269538240457714,
+      "coverage": 1.0,
+      "selective_risk": 0.08550331990398248,
+      "eer_ci_lo": 0.06276826045494523,
+      "eer_ci_hi": 0.075179327514429
+    },
+    {
+      "model": "Fusion (concat)",
+      "seed": 1,
+      "eer": 0.06424344885883349,
+      "auc": 0.9826952282921535,
+      "f1": 0.9028797047337023,
+      "ece": 0.07877179032113704,
+      "coverage": 1.0,
+      "selective_risk": 0.08308884428035992,
+      "eer_ci_lo": 0.05741690278835673,
+      "eer_ci_hi": 0.07172662725688429
+    },
+    {
+      "model": "Fusion (concat)",
+      "seed": 2,
+      "eer": 0.06852481305234534,
+      "auc": 0.9799607912796222,
+      "f1": 0.8943197743827535,
+      "ece": 0.11834499696612961,
+      "coverage": 1.0,
+      "selective_risk": 0.11065878686637562,
+      "eer_ci_lo": 0.060463471752602915,
+      "eer_ci_hi": 0.07565557533751786
+    },
+    {
+      "model": "Fusion (concat)",
+      "seed": 3,
+      "eer": 0.06172671651937457,
+      "auc": 0.9843629956243041,
+      "f1": 0.9086531072288538,
+      "ece": 0.07032481410731599,
+      "coverage": 1.0,
+      "selective_risk": 0.07428723837331724,
+      "eer_ci_lo": 0.05470619565864655,
+      "eer_ci_hi": 0.069563373817923
+    }
+  ],
+  "per_attack": [
+    {
+      "attack": "A07",
+      "family": "source_filter_vocoder",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 21.22,
+      "LFCC-LCNN": 14.62,
+      "LFCC-LCNN + augmentation": 19.86,
+      "WavLM frozen + MLP": 5.83,
+      "Fusion (concat)": 4.17
+    },
+    {
+      "attack": "A08",
+      "family": "neural_waveform",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 16.11,
+      "LFCC-LCNN": 7.17,
+      "LFCC-LCNN + augmentation": 4.46,
+      "WavLM frozen + MLP": 1.34,
+      "Fusion (concat)": 1.28
+    },
+    {
+      "attack": "A09",
+      "family": "source_filter_vocoder",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 6.7,
+      "LFCC-LCNN": 4.68,
+      "LFCC-LCNN + augmentation": 3.01,
+      "WavLM frozen + MLP": 0.89,
+      "Fusion (concat)": 0.55
+    },
+    {
+      "attack": "A10",
+      "family": "neural_waveform",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 30.25,
+      "LFCC-LCNN": 23.08,
+      "LFCC-LCNN + augmentation": 29.25,
+      "WavLM frozen + MLP": 27.77,
+      "Fusion (concat)": 23.95
+    },
+    {
+      "attack": "A11",
+      "family": "spectral_inversion",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 9.15,
+      "LFCC-LCNN": 8.73,
+      "LFCC-LCNN + augmentation": 9.24,
+      "WavLM frozen + MLP": 7.74,
+      "Fusion (concat)": 5.74
+    },
+    {
+      "attack": "A12",
+      "family": "neural_waveform",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 46.76,
+      "LFCC-LCNN": 33.37,
+      "LFCC-LCNN + augmentation": 28.58,
+      "WavLM frozen + MLP": 6.17,
+      "Fusion (concat)": 6.48
+    },
+    {
+      "attack": "A13",
+      "family": "waveform_filtering",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 39.28,
+      "LFCC-LCNN": 21.0,
+      "LFCC-LCNN + augmentation": 15.27,
+      "WavLM frozen + MLP": 0.38,
+      "Fusion (concat)": 0.22
+    },
+    {
+      "attack": "A14",
+      "family": "source_filter_vocoder",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 38.28,
+      "LFCC-LCNN": 21.93,
+      "LFCC-LCNN + augmentation": 21.23,
+      "WavLM frozen + MLP": 1.07,
+      "Fusion (concat)": 1.03
+    },
+    {
+      "attack": "A15",
+      "family": "neural_waveform",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 26.44,
+      "LFCC-LCNN": 23.98,
+      "LFCC-LCNN + augmentation": 18.97,
+      "WavLM frozen + MLP": 9.88,
+      "Fusion (concat)": 10.39
+    },
+    {
+      "attack": "A16",
+      "family": "waveform_concatenation",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 28.84,
+      "LFCC-LCNN": 14.28,
+      "LFCC-LCNN + augmentation": 12.92,
+      "WavLM frozen + MLP": 3.05,
+      "Fusion (concat)": 2.06
+    },
+    {
+      "attack": "A17",
+      "family": "waveform_filtering",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 31.77,
+      "LFCC-LCNN": 15.48,
+      "LFCC-LCNN + augmentation": 13.63,
+      "WavLM frozen + MLP": 0.38,
+      "Fusion (concat)": 0.46
+    },
+    {
+      "attack": "A18",
+      "family": "source_filter_vocoder",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 33.31,
+      "LFCC-LCNN": 13.95,
+      "LFCC-LCNN + augmentation": 24.91,
+      "WavLM frozen + MLP": 0.6,
+      "Fusion (concat)": 0.4
+    },
+    {
+      "attack": "A19",
+      "family": "spectral_filtering",
+      "in train/dev": "no",
+      "Logistic regression (LFCC)": 21.55,
+      "LFCC-LCNN": 9.45,
+      "LFCC-LCNN + augmentation": 7.37,
+      "WavLM frozen + MLP": 1.96,
+      "Fusion (concat)": 1.29
+    }
+  ],
+  "fusion_tests": [
+    {
+      "seed": 1,
+      "fusion vs": "WavLM frozen + MLP",
+      "delta_eer": -0.002,
+      "ci_lo": -0.0066,
+      "ci_hi": 0.004,
+      "p_bootstrap": 0.56
+    },
+    {
+      "seed": 2,
+      "fusion vs": "WavLM frozen + MLP",
+      "delta_eer": -0.0122,
+      "ci_lo": -0.0201,
+      "ci_hi": -0.0061,
+      "p_bootstrap": 0.0
+    },
+    {
+      "seed": 3,
+      "fusion vs": "WavLM frozen + MLP",
+      "delta_eer": -0.007,
+      "ci_lo": -0.0118,
+      "ci_hi": -0.002,
+      "p_bootstrap": 0.0
+    }
+  ],
+  "robustness": [
+    {
+      "model": "LFCC-LCNN",
+      "category": "clean",
+      "transform": "clean",
+      "param": "-",
+      "n": 2000,
+      "eer": 0.16019417475728157,
+      "ci_lo": 0.1308519982433026,
+      "ci_hi": 0.19668961012304315
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "20dB",
+      "n": 2000,
+      "eer": 0.5097087378640777,
+      "ci_lo": 0.46447104289284297,
+      "ci_hi": 0.5368721499221634
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "10dB",
+      "n": 2000,
+      "eer": 0.5388349514563107,
+      "ci_lo": 0.4926637113613802,
+      "ci_hi": 0.5728335310766186
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "0dB",
+      "n": 2000,
+      "eer": 0.6321070234113713,
+      "ci_lo": 0.597113391376451,
+      "ci_hi": 0.673164431284866
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "n": 2000,
+      "eer": 0.36900780379041254,
+      "ci_lo": 0.33855750473490454,
+      "ci_hi": 0.4008147540171654
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "n": 2000,
+      "eer": 0.5735785953177257,
+      "ci_lo": 0.5285347224108736,
+      "ci_hi": 0.6116324948649627
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "n": 2000,
+      "eer": 0.5903010033444815,
+      "ci_lo": 0.5430525522271761,
+      "ci_hi": 0.6235217591526594
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "128kbps",
+      "n": 2000,
+      "eer": 0.4364548494983278,
+      "ci_lo": 0.39643869636215184,
+      "ci_hi": 0.47141076115485564
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "64kbps",
+      "n": 2000,
+      "eer": 0.4320388349514563,
+      "ci_lo": 0.3914617139959432,
+      "ci_hi": 0.4748900848999393
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "32kbps",
+      "n": 2000,
+      "eer": 0.46116504854368934,
+      "ci_lo": 0.4082609738443067,
+      "ci_hi": 0.49532998251748256
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "telephone",
+      "transform": "telephone",
+      "param": "mulaw",
+      "n": 2000,
+      "eer": 0.3010033444816054,
+      "ci_lo": 0.2679149291075897,
+      "ci_hi": 0.3422297297297297
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "telephone",
+      "transform": "telephone",
+      "param": "alaw",
+      "n": 2000,
+      "eer": 0.2959866220735786,
+      "ci_lo": 0.26220054600692605,
+      "ci_hi": 0.32770405462644187
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "n": 2000,
+      "eer": 0.25728155339805825,
+      "ci_lo": 0.21115613277655884,
+      "ci_hi": 0.2919614372406451
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "n": 2000,
+      "eer": 0.27201783723522854,
+      "ci_lo": 0.23403132482972602,
+      "ci_hi": 0.3192684685292933
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "n": 2000,
+      "eer": 0.3171683389074693,
+      "ci_lo": 0.2689418138544407,
+      "ci_hi": 0.3732994557764297
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "8000",
+      "n": 2000,
+      "eer": 0.2547380156075808,
+      "ci_lo": 0.22709945119583674,
+      "ci_hi": 0.3109939169564837
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "22050",
+      "n": 2000,
+      "eer": 0.4029126213592233,
+      "ci_lo": 0.3621995738267242,
+      "ci_hi": 0.43713977882582533
+    },
+    {
+      "model": "LFCC-LCNN",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "n": 2000,
+      "eer": 0.26031215161649945,
+      "ci_lo": 0.22890243902439025,
+      "ci_hi": 0.2903238341968912
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "clean",
+      "transform": "clean",
+      "param": "-",
+      "n": 2000,
+      "eer": 0.1650485436893204,
+      "ci_lo": 0.13607107843137256,
+      "ci_hi": 0.19670512245865054
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "20dB",
+      "n": 2000,
+      "eer": 0.23786407766990292,
+      "ci_lo": 0.20821742010266603,
+      "ci_hi": 0.2688545330894423
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "10dB",
+      "n": 2000,
+      "eer": 0.25919732441471577,
+      "ci_lo": 0.23387859697632032,
+      "ci_hi": 0.28869960164171893
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "0dB",
+      "n": 2000,
+      "eer": 0.274247491638796,
+      "ci_lo": 0.2407866596030648,
+      "ci_hi": 0.31798812096381324
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "n": 2000,
+      "eer": 0.2452619843924192,
+      "ci_lo": 0.21331913219254886,
+      "ci_hi": 0.26834282325029657
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "n": 2000,
+      "eer": 0.2748049052396878,
+      "ci_lo": 0.24718594287769044,
+      "ci_hi": 0.3048869047619048
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "n": 2000,
+      "eer": 0.32038834951456313,
+      "ci_lo": 0.28125,
+      "ci_hi": 0.3579436528497409
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "128kbps",
+      "n": 2000,
+      "eer": 0.25728155339805825,
+      "ci_lo": 0.23055779299234797,
+      "ci_hi": 0.295037037037037
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "64kbps",
+      "n": 2000,
+      "eer": 0.2653288740245262,
+      "ci_lo": 0.22800911602986879,
+      "ci_hi": 0.299252421307506
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "32kbps",
+      "n": 2000,
+      "eer": 0.2766990291262136,
+      "ci_lo": 0.23553814538916004,
+      "ci_hi": 0.31440444844132276
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "telephone",
+      "transform": "telephone",
+      "param": "mulaw",
+      "n": 2000,
+      "eer": 0.23300970873786409,
+      "ci_lo": 0.20204694909579707,
+      "ci_hi": 0.2781349310475524
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "telephone",
+      "transform": "telephone",
+      "param": "alaw",
+      "n": 2000,
+      "eer": 0.23188405797101452,
+      "ci_lo": 0.20237686400423693,
+      "ci_hi": 0.27300358225406446
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "n": 2000,
+      "eer": 0.2621359223300971,
+      "ci_lo": 0.23200458542746907,
+      "ci_hi": 0.3052282330683331
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "n": 2000,
+      "eer": 0.2787068004459309,
+      "ci_lo": 0.23277972289180632,
+      "ci_hi": 0.33727672484319604
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "n": 2000,
+      "eer": 0.2912621359223301,
+      "ci_lo": 0.26043968023255815,
+      "ci_hi": 0.34976941747572815
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "8000",
+      "n": 2000,
+      "eer": 0.24804905239687847,
+      "ci_lo": 0.22772046215914413,
+      "ci_hi": 0.28167134213421335
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "22050",
+      "n": 2000,
+      "eer": 0.24271844660194175,
+      "ci_lo": 0.21211024984966642,
+      "ci_hi": 0.27755046638576186
+    },
+    {
+      "model": "LFCC-LCNN + augmentation",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "n": 2000,
+      "eer": 0.2246376811594203,
+      "ci_lo": 0.19314882575214043,
+      "ci_hi": 0.26755705504995936
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "clean",
+      "transform": "clean",
+      "param": "-",
+      "n": 2000,
+      "eer": 0.06633221850613158,
+      "ci_lo": 0.051910819555870735,
+      "ci_hi": 0.08169218440278965
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "20dB",
+      "n": 2000,
+      "eer": 0.08737864077669903,
+      "ci_lo": 0.07056202704854703,
+      "ci_hi": 0.10376967753695233
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "10dB",
+      "n": 2000,
+      "eer": 0.15048543689320387,
+      "ci_lo": 0.12459334763948496,
+      "ci_hi": 0.17994881626622572
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "0dB",
+      "n": 2000,
+      "eer": 0.24757281553398058,
+      "ci_lo": 0.21012179487179486,
+      "ci_hi": 0.27975138251767
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "n": 2000,
+      "eer": 0.07803790412486067,
+      "ci_lo": 0.06319399109254178,
+      "ci_hi": 0.10538990825688073
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "n": 2000,
+      "eer": 0.12207357859531776,
+      "ci_lo": 0.10044615261909035,
+      "ci_hi": 0.15825032237652614
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "n": 2000,
+      "eer": 0.2575250836120402,
+      "ci_lo": 0.2225412551975052,
+      "ci_hi": 0.2901988579442997
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "128kbps",
+      "n": 2000,
+      "eer": 0.0635451505016722,
+      "ci_lo": 0.05135398043273167,
+      "ci_hi": 0.08071845392103943
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "64kbps",
+      "n": 2000,
+      "eer": 0.0741360089186176,
+      "ci_lo": 0.05736555686271677,
+      "ci_hi": 0.0924221131859756
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "32kbps",
+      "n": 2000,
+      "eer": 0.08737864077669903,
+      "ci_lo": 0.07340814598090545,
+      "ci_hi": 0.10716663694948927
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "telephone",
+      "transform": "telephone",
+      "param": "mulaw",
+      "n": 2000,
+      "eer": 0.09364548494983282,
+      "ci_lo": 0.07926809955467715,
+      "ci_hi": 0.11266826923076922
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "telephone",
+      "transform": "telephone",
+      "param": "alaw",
+      "n": 2000,
+      "eer": 0.08974358974358976,
+      "ci_lo": 0.07483188359229762,
+      "ci_hi": 0.11193890663491667
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "n": 2000,
+      "eer": 0.2961165048543689,
+      "ci_lo": 0.26966994936994676,
+      "ci_hi": 0.3326763485477178
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "n": 2000,
+      "eer": 0.382943143812709,
+      "ci_lo": 0.349279964268414,
+      "ci_hi": 0.4109410419566514
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "n": 2000,
+      "eer": 0.39805825242718446,
+      "ci_lo": 0.3639722492163992,
+      "ci_hi": 0.4310387433469275
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "8000",
+      "n": 2000,
+      "eer": 0.06310679611650485,
+      "ci_lo": 0.04956690493252062,
+      "ci_hi": 0.08227412189587392
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "22050",
+      "n": 2000,
+      "eer": 0.06796116504854369,
+      "ci_lo": 0.04999991756574954,
+      "ci_hi": 0.08176668197589514
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "n": 2000,
+      "eer": 0.06310679611650485,
+      "ci_lo": 0.04668201516793066,
+      "ci_hi": 0.08265768348623855
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "clean",
+      "transform": "clean",
+      "param": "-",
+      "n": 2000,
+      "eer": 0.06796116504854369,
+      "ci_lo": 0.05408714126497633,
+      "ci_hi": 0.08437823259937934
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "20dB",
+      "n": 2000,
+      "eer": 0.09866220735785958,
+      "ci_lo": 0.08406691065528371,
+      "ci_hi": 0.11412884223372585
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "10dB",
+      "n": 2000,
+      "eer": 0.14563106796116504,
+      "ci_lo": 0.11333355306526038,
+      "ci_hi": 0.16990358933062238
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "noise",
+      "transform": "noise_white",
+      "param": "0dB",
+      "n": 2000,
+      "eer": 0.21962095875139354,
+      "ci_lo": 0.18753903883939788,
+      "ci_hi": 0.26557184354522734
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "n": 2000,
+      "eer": 0.09223300970873786,
+      "ci_lo": 0.07848288651743883,
+      "ci_hi": 0.10968088576013775
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "n": 2000,
+      "eer": 0.13106796116504854,
+      "ci_lo": 0.10270082331998219,
+      "ci_hi": 0.15363854895104895
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "noise",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "n": 2000,
+      "eer": 0.25728155339805825,
+      "ci_lo": 0.22505941302791696,
+      "ci_hi": 0.2993451591511936
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "128kbps",
+      "n": 2000,
+      "eer": 0.08639910813823859,
+      "ci_lo": 0.06684833941200903,
+      "ci_hi": 0.10273432265844834
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "64kbps",
+      "n": 2000,
+      "eer": 0.09223300970873786,
+      "ci_lo": 0.07265783996299724,
+      "ci_hi": 0.11130553961474587
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "compression",
+      "transform": "mp3",
+      "param": "32kbps",
+      "n": 2000,
+      "eer": 0.08807134894091417,
+      "ci_lo": 0.0707605809828304,
+      "ci_hi": 0.11273965777899944
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "telephone",
+      "transform": "telephone",
+      "param": "mulaw",
+      "n": 2000,
+      "eer": 0.10256410256410253,
+      "ci_lo": 0.08326288244766507,
+      "ci_hi": 0.12365735627826223
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "telephone",
+      "transform": "telephone",
+      "param": "alaw",
+      "n": 2000,
+      "eer": 0.10679611650485436,
+      "ci_lo": 0.08157421223442793,
+      "ci_hi": 0.12799127139622868
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "n": 2000,
+      "eer": 0.22330097087378642,
+      "ci_lo": 0.19557518546089278,
+      "ci_hi": 0.251692611220283
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "n": 2000,
+      "eer": 0.29041248606465997,
+      "ci_lo": 0.26300965665236054,
+      "ci_hi": 0.3211712832510405
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "reverb",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "n": 2000,
+      "eer": 0.3446601941747573,
+      "ci_lo": 0.31305641490671854,
+      "ci_hi": 0.38568078670710404
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "8000",
+      "n": 2000,
+      "eer": 0.06688963210702337,
+      "ci_lo": 0.05485758739044431,
+      "ci_hi": 0.08671525802519305
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "22050",
+      "n": 2000,
+      "eer": 0.08751393534002228,
+      "ci_lo": 0.06654088495040592,
+      "ci_hi": 0.10480250865840315
+    },
+    {
+      "model": "Fusion (concat)",
+      "category": "resampling",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "n": 2000,
+      "eer": 0.06796116504854369,
+      "ci_lo": 0.055910755975183454,
+      "ci_hi": 0.08368971652963554
+    }
+  ]
+}

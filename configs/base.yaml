@@ -1,0 +1,91 @@
+# Base configuration. Every experiment config is deep-merged on top of this file.
+# Values here follow the Part D "starting config" sketch; additions are commented.
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  segment_s: 4.0
+  overlap_s: 1.0            # hop = segment_s - overlap_s = 3 s
+  min_duration_s: 1.0       # below this: rejected (too_short bucket)
+  short_clip_s: 2.0         # [min_duration_s, short_clip_s): "short" special-handling bucket
+  pad_policy: repeat        # repeat | zero | reflect  (applied identically to both classes)
+  amplitude_policy: none    # none | peak | rms  -- see reports/protocol.md section 3; ablated later
+  target_peak: 0.95
+  target_rms_dbfs: -23.0
+  silence_frame_ms: 25
+  silence_threshold_dbfs: -50.0
+  resample:
+    method: sinc_interp_kaiser
+    lowpass_filter_width: 64
+    rolloff: 0.9475937167399596
+    beta: 14.769656459379492
+
+features:
+  mfcc:   {n: 20, win_ms: 25, hop_ms: 10, n_fft: 512, n_mels: 40, deltas: true}
+  lfcc:   {n: 20, win_ms: 25, hop_ms: 10, n_fft: 512, n_filter: 20, deltas: true}
+  # LCNN reproduction uses 20 ms / 10 ms LFCC (ASVspoof 2021 baseline B3); see configs/models/lcnn.yaml
+  cqcc:   {n: 20, bins_per_octave: 12, n_octaves: 8, hop_length: 128, resample_period: 16, deltas: true}
+  logmel: {n_mels: 80, win_ms: 25, hop_ms: 10, n_fft: 512}
+
+augment:
+  enabled: false            # baselines train without augmentation first; robustness study flips this
+  p: 0.5
+  same_for_both_classes: true   # validator refuses false
+  snr_db: [20, 10, 0]
+  noise_types: [white, pink, brown]
+  noise_dir: null           # optional real noise corpus (e.g. MUSAN noise, check its license first)
+  mp3_kbps: [128, 64, 32]
+  rir:
+    rt60_s: [0.3, 0.6, 0.9]
+    rir_dir: null           # optional real RIR corpus
+  band_limit_hz: [[300, 3400], [50, 7000]]
+  gain_db: [-6.0, 6.0]
+  mild_filter_db: 3.0
+  ops: [noise, reverb, mp3, band_limit, gain, mild_filter]
+
+train:
+  loss: ce
+  optimizer: adamw
+  lr_head: 1.0e-4
+  lr_encoder: 2.0e-5
+  weight_decay: 1.0e-4
+  batch_size: 32
+  epochs: 30
+  early_stop_patience: 5
+  seeds: [1, 2, 3, 4, 5]
+  amp: true                 # only takes effect on CUDA
+  grad_clip: 5.0
+  warmup_steps: 0
+  scheduler: plateau        # plateau | cosine | none
+  balance: auto             # auto | none | class_weight | balanced_sampler
+  imbalance_threshold: 3.0  # majority/minority ratio above which imbalance counts as material
+  clip_aggregation: mean    # how segment logits become a clip score: mean | max
+  num_workers: 0
+  max_train_segments_per_clip: 1   # random window per clip per epoch
+
+eval:
+  primary: eer
+  secondary: [auc, f1, ece]
+  bootstrap: 1000
+  ci_level: 0.95
+  threshold_from: validation   # the only accepted value
+  ece_bins: 15
+  positive_class: synthetic    # label 1 = synthetic = positive; higher score = more synthetic
+
+abstention:
+  target_risk: 0.05
+  min_support: 20
+
+paths:
+  audio_root: data/raw
+  manifest: data/manifests/toy.parquet
+  splits_dir: data/splits
+  feature_cache: cache/features
+  runs_dir: runs
+  registry: reports/registry/experiments.jsonl
+  license_log: data/license_log.yaml
+  locked_dir: reports/locked
+
+tracking:
+  backend: jsonl            # jsonl | mlflow (jsonl is always written)
+  mlflow_uri: null

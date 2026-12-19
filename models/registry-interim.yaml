@@ -1,0 +1,11 @@
+models:
+- name: lr_lfcc
+  version: asvspoof2019-partial-seed1
+  run_dir: runs/research/asvspoof2019/EXP-010/lr_lfcc/seed1
+  primary: true
+  scope: demo
+  checkpoint_sha256: f0f669c02d2882f66e8bfafa702d303972efbb6d79c6baf2ca53faf033aad550
+  run_sha256: 661dbd7ffc89897fdeb0df28d3f08e1a148f677f2c01236da71d92a02f85dc42
+  trained_on: asvspoof2019_la (official, train only)
+  note: 'Interim: only finished real-speech model (LR on LFCC, dev EER 0.183). Not
+    test-evaluated.'

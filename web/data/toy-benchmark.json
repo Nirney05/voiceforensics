@@ -1,0 +1,2725 @@
+{
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "corpus_rows": [
+    {
+      "feature": "duration_s",
+      "genuine_mean": 4.06256625,
+      "synthetic_mean": 4.2451640625,
+      "genuine_median": 4.24034375,
+      "synthetic_median": 4.369031250000001,
+      "smd": 0.14207996939221756,
+      "ks": 0.10041666666666671,
+      "flag": false
+    },
+    {
+      "feature": "rms_dbfs",
+      "genuine_mean": -24.724263269248652,
+      "synthetic_mean": -24.72080761848294,
+      "genuine_median": -25.3573814702822,
+      "synthetic_median": -25.195664142363356,
+      "smd": 0.0009553323273140308,
+      "ks": 0.05541666666666667,
+      "flag": false
+    },
+    {
+      "feature": "processed_rms_dbfs",
+      "genuine_mean": -24.724263281617496,
+      "synthetic_mean": -24.720807625161523,
+      "genuine_median": -25.357381563707513,
+      "synthetic_median": -25.19566414122997,
+      "smd": 0.0009553338987761232,
+      "ks": 0.05541666666666667,
+      "flag": false
+    },
+    {
+      "feature": "bandwidth_hz",
+      "genuine_mean": 5522.34375,
+      "synthetic_mean": 5260.904947916667,
+      "genuine_median": 5640.625,
+      "synthetic_median": 5859.375,
+      "smd": -0.1429928778119293,
+      "ks": 0.27208333333333334,
+      "flag": true
+    },
+    {
+      "feature": "silence_ratio",
+      "genuine_mean": 0.13461560315417256,
+      "synthetic_mean": 0.15411925912501687,
+      "genuine_median": 0.12770643921642139,
+      "synthetic_median": 0.144109222242979,
+      "smd": 0.2900138140496014,
+      "ks": 0.16208333333333336,
+      "flag": true
+    },
+    {
+      "feature": "leading_silence_s",
+      "genuine_mean": 0.2555,
+      "synthetic_mean": 0.27916666666666673,
+      "genuine_median": 0.25,
+      "synthetic_median": 0.2625,
+      "smd": 0.1734322838273161,
+      "ks": 0.13583333333333333,
+      "flag": false
+    },
+    {
+      "feature": "trailing_silence_s",
+      "genuine_mean": 0.24600000000000005,
+      "synthetic_mean": 0.2651041666666667,
+      "genuine_median": 0.25,
+      "synthetic_median": 0.275,
+      "smd": 0.14171193267772011,
+      "ks": 0.14375,
+      "flag": false
+    },
+    {
+      "feature": "clipping_ratio",
+      "genuine_mean": 0.0,
+      "synthetic_mean": 0.0,
+      "genuine_median": 0.0,
+      "synthetic_median": 0.0,
+      "smd": 0.0,
+      "ks": 0.0,
+      "flag": false
+    },
+    {
+      "feature": "dc_offset",
+      "genuine_mean": 4.048241769005756e-07,
+      "synthetic_mean": 1.9926662830904718e-07,
+      "genuine_median": 7.914587456525624e-07,
+      "synthetic_median": 2.1880408240804172e-07,
+      "smd": -0.09103336881269011,
+      "ks": 0.14791666666666664,
+      "flag": false
+    },
+    {
+      "feature": "original_sample_rate",
+      "tvd": 0.0,
+      "flag": false
+    },
+    {
+      "feature": "codec",
+      "tvd": 0.0,
+      "flag": false
+    }
+  ],
+  "baselines": [
+    {
+      "model": "LR (MFCC)",
+      "seeds": "3",
+      "eer": "12.50 \u00b1 0.00 [12.50, 12.50]",
+      "auc": "0.88 \u00b1 0.00 [0.88, 0.88]",
+      "f1": "0.87 \u00b1 0.00 [0.87, 0.87]",
+      "ece": "0.18 \u00b1 0.00 [0.18, 0.18]",
+      "coverage": "59.38 \u00b1 0.00 [59.38, 59.38]",
+      "selective_risk": "10.53 \u00b1 0.00 [10.53, 10.53]"
+    },
+    {
+      "model": "RF (MFCC)",
+      "seeds": "3",
+      "eer": "22.92 \u00b1 3.61 [13.95, 31.88]",
+      "auc": "0.84 \u00b1 0.01 [0.82, 0.86]",
+      "f1": "0.83 \u00b1 0.00 [0.83, 0.83]",
+      "ece": "0.15 \u00b1 0.02 [0.11, 0.19]",
+      "coverage": "30.21 \u00b1 1.80 [25.73, 34.69]",
+      "selective_risk": "0.00 \u00b1 0.00 [0.00, 0.00]"
+    },
+    {
+      "model": "SVM (MFCC)",
+      "seeds": "3",
+      "eer": "18.75 \u00b1 0.00 [18.75, 18.75]",
+      "auc": "0.95 \u00b1 0.00 [0.95, 0.95]",
+      "f1": "0.81 \u00b1 0.00 [0.81, 0.81]",
+      "ece": "0.14 \u00b1 0.00 [0.14, 0.14]",
+      "coverage": "53.12 \u00b1 0.00 [53.12, 53.12]",
+      "selective_risk": "5.88 \u00b1 0.00 [5.88, 5.88]"
+    },
+    {
+      "model": "LR (LFCC)",
+      "seeds": "3",
+      "eer": "31.25 \u00b1 0.00 [31.25, 31.25]",
+      "auc": "0.78 \u00b1 0.00 [0.78, 0.78]",
+      "f1": "0.67 \u00b1 0.00 [0.67, 0.67]",
+      "ece": "0.20 \u00b1 0.00 [0.20, 0.20]",
+      "coverage": "21.88 \u00b1 0.00 [21.88, 21.88]",
+      "selective_risk": "0.00 \u00b1 0.00 [0.00, 0.00]"
+    },
+    {
+      "model": "RF (LFCC)",
+      "seeds": "3",
+      "eer": "27.08 \u00b1 3.61 [18.12, 36.05]",
+      "auc": "0.87 \u00b1 0.01 [0.83, 0.91]",
+      "f1": "0.78 \u00b1 0.02 [0.73, 0.83]",
+      "ece": "0.15 \u00b1 0.02 [0.11, 0.19]",
+      "coverage": "29.17 \u00b1 1.80 [24.68, 33.65]",
+      "selective_risk": "0.00 \u00b1 0.00 [0.00, 0.00]"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seeds": "3",
+      "eer": "43.75 \u00b1 0.00 [43.75, 43.75]",
+      "auc": "0.68 \u00b1 0.00 [0.68, 0.68]",
+      "f1": "0.58 \u00b1 0.00 [0.58, 0.58]",
+      "ece": "0.21 \u00b1 0.00 [0.21, 0.21]",
+      "coverage": "68.75 \u00b1 0.00 [68.75, 68.75]",
+      "selective_risk": "40.91 \u00b1 0.00 [40.91, 40.91]"
+    },
+    {
+      "model": "LR (CQCC)",
+      "seeds": "3",
+      "eer": "25.00 \u00b1 0.00 [25.00, 25.00]",
+      "auc": "0.79 \u00b1 0.00 [0.79, 0.79]",
+      "f1": "0.73 \u00b1 0.00 [0.73, 0.73]",
+      "ece": "0.22 \u00b1 0.00 [0.22, 0.22]",
+      "coverage": "37.50 \u00b1 0.00 [37.50, 37.50]",
+      "selective_risk": "16.67 \u00b1 0.00 [16.67, 16.67]"
+    },
+    {
+      "model": "RF (CQCC)",
+      "seeds": "3",
+      "eer": "27.08 \u00b1 3.61 [18.12, 36.05]",
+      "auc": "0.80 \u00b1 0.02 [0.75, 0.84]",
+      "f1": "0.68 \u00b1 0.01 [0.65, 0.71]",
+      "ece": "0.18 \u00b1 0.03 [0.10, 0.27]",
+      "coverage": "30.21 \u00b1 1.80 [25.73, 34.69]",
+      "selective_risk": "20.74 \u00b1 1.28 [17.55, 23.93]"
+    },
+    {
+      "model": "SVM (CQCC)",
+      "seeds": "3",
+      "eer": "18.75 \u00b1 0.00 [18.75, 18.75]",
+      "auc": "0.91 \u00b1 0.00 [0.91, 0.91]",
+      "f1": "0.78 \u00b1 0.00 [0.78, 0.78]",
+      "ece": "0.18 \u00b1 0.00 [0.18, 0.18]",
+      "coverage": "56.25 \u00b1 0.00 [56.25, 56.25]",
+      "selective_risk": "27.78 \u00b1 0.00 [27.78, 27.78]"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seeds": "3",
+      "eer": "27.08 \u00b1 3.61 [18.12, 36.05]",
+      "auc": "0.79 \u00b1 0.06 [0.65, 0.93]",
+      "f1": "0.63 \u00b1 0.07 [0.45, 0.80]",
+      "ece": "0.23 \u00b1 0.04 [0.12, 0.34]",
+      "coverage": "64.58 \u00b1 45.21 [0.00, 100.00]",
+      "selective_risk": "14.84 \u00b1 13.59 [0.00, 48.59]"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seeds": "3",
+      "eer": "27.08 \u00b1 3.61 [18.12, 36.05]",
+      "auc": "0.77 \u00b1 0.03 [0.70, 0.84]",
+      "f1": "0.66 \u00b1 0.04 [0.57, 0.75]",
+      "ece": "0.15 \u00b1 0.07 [0.00, 0.32]",
+      "coverage": "69.79 \u00b1 11.83 [40.40, 99.18]",
+      "selective_risk": "34.11 \u00b1 15.15 [0.00, 71.75]"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seeds": "3",
+      "eer": "35.42 \u00b1 3.61 [26.45, 44.38]",
+      "auc": "0.74 \u00b1 0.03 [0.68, 0.81]",
+      "f1": "0.66 \u00b1 0.06 [0.52, 0.80]",
+      "ece": "0.13 \u00b1 0.04 [0.03, 0.23]",
+      "coverage": "40.62 \u00b1 14.32 [5.05, 76.20]",
+      "selective_risk": "17.19 \u00b1 4.48 [6.06, 28.32]"
+    },
+    {
+      "model": "Fusion concat",
+      "seeds": "3",
+      "eer": "20.83 \u00b1 3.61 [11.87, 29.80]",
+      "auc": "0.85 \u00b1 0.02 [0.81, 0.89]",
+      "f1": "0.74 \u00b1 0.02 [0.69, 0.80]",
+      "ece": "0.16 \u00b1 0.04 [0.06, 0.26]",
+      "coverage": "58.33 \u00b1 25.26 [0.00, 100.00]",
+      "selective_risk": "16.67 \u00b1 8.25 [0.00, 37.16]"
+    },
+    {
+      "model": "Fusion gated",
+      "seeds": "3",
+      "eer": "18.75 \u00b1 0.00 [18.75, 18.75]",
+      "auc": "0.87 \u00b1 0.04 [0.77, 0.96]",
+      "f1": "0.70 \u00b1 0.04 [0.59, 0.81]",
+      "ece": "0.19 \u00b1 0.06 [0.04, 0.33]",
+      "coverage": "72.92 \u00b1 29.04 [0.79, 100.00]",
+      "selective_risk": "25.31 \u00b1 23.07 [0.00, 82.62]"
+    }
+  ],
+  "ablation": [
+    {
+      "model": "A: LFCC-LCNN only",
+      "seeds": "3",
+      "eer": "27.08 \u00b1 3.61 [18.12, 36.05]",
+      "auc": "0.77 \u00b1 0.03 [0.70, 0.84]",
+      "f1": "0.66 \u00b1 0.04 [0.57, 0.75]",
+      "ece": "0.15 \u00b1 0.07 [0.00, 0.32]"
+    },
+    {
+      "model": "B: WavLM (frozen) only",
+      "seeds": "3",
+      "eer": "35.42 \u00b1 3.61 [26.45, 44.38]",
+      "auc": "0.74 \u00b1 0.03 [0.68, 0.81]",
+      "f1": "0.66 \u00b1 0.06 [0.52, 0.80]",
+      "ece": "0.13 \u00b1 0.04 [0.03, 0.23]"
+    },
+    {
+      "model": "C: Concatenation",
+      "seeds": "3",
+      "eer": "20.83 \u00b1 3.61 [11.87, 29.80]",
+      "auc": "0.85 \u00b1 0.02 [0.81, 0.89]",
+      "f1": "0.74 \u00b1 0.02 [0.69, 0.80]",
+      "ece": "0.16 \u00b1 0.04 [0.06, 0.26]"
+    },
+    {
+      "model": "D: Late fusion",
+      "seeds": "3",
+      "eer": "18.75 \u00b1 0.00 [18.75, 18.75]",
+      "auc": "0.87 \u00b1 0.03 [0.80, 0.95]",
+      "f1": "0.73 \u00b1 0.08 [0.53, 0.93]",
+      "ece": "0.22 \u00b1 0.05 [0.10, 0.34]"
+    },
+    {
+      "model": "E: Gated fusion",
+      "seeds": "3",
+      "eer": "18.75 \u00b1 0.00 [18.75, 18.75]",
+      "auc": "0.87 \u00b1 0.04 [0.77, 0.96]",
+      "f1": "0.70 \u00b1 0.04 [0.59, 0.81]",
+      "ece": "0.19 \u00b1 0.06 [0.04, 0.33]"
+    }
+  ],
+  "robustness": [
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.25",
+      "ci_lo": "0.12343750000000026",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.37656250000000036"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.625",
+      "ci_lo": "0.5",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.6875",
+      "ci_lo": "0.5",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.5625",
+      "ci_lo": "0.4375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5015625000000004"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.5625",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.25",
+      "ci_lo": "0.12343750000000026",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.37656250000000036"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.625",
+      "ci_lo": "0.5",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.6875",
+      "ci_lo": "0.5",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.5625",
+      "ci_lo": "0.4375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5015625000000004"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.5625",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.25",
+      "ci_lo": "0.12343750000000026",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.37656250000000036"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.625",
+      "ci_lo": "0.5",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.6875",
+      "ci_lo": "0.5",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.5625",
+      "ci_lo": "0.4375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5015625000000004"
+    },
+    {
+      "model": "SVM (LFCC)",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.5625",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.43906250000000036"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5015625000000004"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.43906250000000036"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.5625",
+      "ci_lo": "0.37343750000000026",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.43906250000000036"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5640625000000004"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.4375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5640625000000004"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.4375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.6890625000000004"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.6890625000000004"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.4375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.1875",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.4375",
+      "ci_lo": "0.31093750000000026",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5640625000000004"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "CNN (log-mel)",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5015625000000004"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.5",
+      "ci_lo": "0.31093750000000026",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.43906250000000036"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6890625000000004"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.5",
+      "ci_lo": "0.37343750000000026",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.43906250000000036"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.625",
+      "ci_lo": "0.43593750000000026",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.5",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5015625000000004"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.625",
+      "ci_lo": "0.5",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.625",
+      "ci_lo": "0.4375",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.31093750000000026",
+      "ci_hi": "0.6265625000000004"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.625",
+      "ci_lo": "0.4375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.37656250000000036"
+    },
+    {
+      "model": "LFCC-LCNN",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.625",
+      "ci_lo": "0.49843750000000026",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6265625000000004"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.6265625000000004"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.375",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.24843750000000026",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.625",
+      "ci_lo": "0.4375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.5625",
+      "ci_lo": "0.4375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.8125"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.375",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5015625000000004"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.43906250000000036"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5015625000000004"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6265625000000004"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "WavLM frozen + MLP",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.1875",
+      "ci_lo": "0.12343750000000026",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.43906250000000036"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.5625",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.25",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.1875",
+      "ci_lo": "0.12343750000000026",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "1",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.24843750000000026",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.37656250000000036"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.4375",
+      "ci_lo": "0.31093750000000026",
+      "ci_hi": "0.625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6875"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.4375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "2",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "clean",
+      "param": "-",
+      "eer": "0.1875",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "20dB",
+      "eer": "0.25",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "10dB",
+      "eer": "0.375",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "noise_white",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.6265625000000004"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "20dB",
+      "eer": "0.1875",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "10dB",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "noise_pink",
+      "param": "0dB",
+      "eer": "0.4375",
+      "ci_lo": "0.25",
+      "ci_hi": "0.5640625000000004"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "128kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.18593750000000026",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "64kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "mp3",
+      "param": "32kbps",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "mulaw",
+      "eer": "0.5",
+      "ci_lo": "0.375",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "telephone",
+      "param": "alaw",
+      "eer": "0.5",
+      "ci_lo": "0.3125",
+      "ci_hi": "0.75"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.3s",
+      "eer": "0.3125",
+      "ci_lo": "0.125",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.6s",
+      "eer": "0.4375",
+      "ci_lo": "0.24843750000000026",
+      "ci_hi": "0.5625"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "reverb",
+      "param": "rt60=0.9s",
+      "eer": "0.1875",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "8000",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "22050",
+      "eer": "0.1875",
+      "ci_lo": "0.0625",
+      "ci_hi": "0.375"
+    },
+    {
+      "model": "Fusion concat",
+      "seed": "3",
+      "transform": "resample_chain",
+      "param": "11025->44100",
+      "eer": "0.3125",
+      "ci_lo": "0.1875",
+      "ci_hi": "0.5625"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "key": {
+    "checkpoint_sha256": "dd28706fbdf9d544e17fd63f24962fff5208d574e56b7d0049fb8f34f3fd3e9e",
+    "split_hash": "7c8c220c7e83a3c61a04f41499c871c75977fe31a817b90305e297a19105f7b5",
+    "subset": null,
+    "n_boot": 300
+  },
+  "result": {
+    "run": "seed1",
+    "split": "official/official",
+    "target": "test",
+    "split_hash": "7c8c220c7e83a3c61a04f41499c871c75977fe31a817b90305e297a19105f7b5",
+    "transform": "clean",
+    "threshold_source": "validation",
+    "n_clips": 71237,
+    "subset": null,
+    "slices": {
+      "all_core": {
+        "eer": 0.1805574439157036,
+        "auc": 0.9076778307965883,
+        "n": 71237,
+        "n_synthetic": 63882,
+        "eer_threshold_this_set": -1.0786344958032419,
+        "ece": 0.21049943613550998,
+        "precision_at_val_threshold": 0.9907185397169155,
+        "recall_at_val_threshold": 0.6015309476847939,
+        "f1_at_val_threshold": 0.7485609093299828,
+        "eer_ci": {
+          "point": 0.1805574439157036,
+          "ci_lo": 0.16566553105014642,
+          "ci_hi": 0.19408186948232717,
+          "n_boot": 300
+        },
+        "abstention": {
+          "coverage": 0.9968555666297009,
+          "selective_risk": 0.10113641164293861,
+          "abstain_rate": 0.0031444333702991423
+        },
+        "aurc": 0.47046411992399284
+      }
+    },
+    "per_generator": [
+      {
+        "generator_id": "A07",
+        "family": "source_filter_vocoder",
+        "n": 4914,
+        "eer": 0.19864038069340584
+      },
+      {
+        "generator_id": "A08",
+        "family": "neural_waveform",
+        "n": 4914,
+        "eer": 0.04456654456654452
+      },
+      {
+        "generator_id": "A09",
+        "family": "source_filter_vocoder",
+        "n": 4914,
+        "eer": 0.03011803011803016
+      },
+      {
+        "generator_id": "A10",
+        "family": "neural_waveform",
+        "n": 4914,
+        "eer": 0.29245411284840245
+      },
+      {
+        "generator_id": "A11",
+        "family": "spectral_inversion",
+        "n": 4914,
+        "eer": 0.09238909238909243
+      },
+      {
+        "generator_id": "A12",
+        "family": "neural_waveform",
+        "n": 4914,
+        "eer": 0.2857919782460911
+      },
+      {
+        "generator_id": "A13",
+        "family": "waveform_filtering",
+        "n": 4914,
+        "eer": 0.15268524813052345
+      },
+      {
+        "generator_id": "A14",
+        "family": "source_filter_vocoder",
+        "n": 4914,
+        "eer": 0.21225071225071224
+      },
+      {
+        "generator_id": "A15",
+        "family": "neural_waveform",
+        "n": 4914,
+        "eer": 0.18966689326988442
+      },
+      {
+        "generator_id": "A16",
+        "family": "waveform_concatenation",
+        "n": 4914,
+        "eer": 0.12916383412644458
+      },
+      {
+        "generator_id": "A17",
+        "family": "waveform_filtering",
+        "n": 4914,
+        "eer": 0.13634513634513634
+      },
+      {
+        "generator_id": "A18",
+        "family": "source_filter_vocoder",
+        "n": 4914,
+        "eer": 0.24908225696804895
+      },
+      {
+        "generator_id": "A19",
+        "family": "spectral_filtering",
+        "n": 4914,
+        "eer": 0.07369136641740312
+      }
+    ]
+  }
+}
