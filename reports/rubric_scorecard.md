@@ -1,5 +1,9 @@
 # Rubric self-score (Part B), as delivered
 
+> **Historical.** This score predates the real-speech runs and has not been redone. Since then, ASVspoof 2019 LA was
+> trained and tested with pretrained WavLM, and In-the-Wild was tested once. Current results are in the
+> [README](../README.md#results).
+
 Scored against the four levels (Missing 0-30%, Partial 31-65%, Solid 66-90%, Excellent 91-100%). The repository
 implements every task in Part C, but it has only been run on the procedural toy corpus, because ASVspoof /
 In-the-Wild / MLAAD audio and pretrained WavLM weights have to be downloaded by you. Evidence categories are

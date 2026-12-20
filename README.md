@@ -5,9 +5,10 @@ conversion). It answers *likely genuine*, *likely synthetic* or *inconclusive*, 
 
 ![Home page, with a spectrogram of the bundled sample](reports/figures/ui/landing.png)
 
-> **Project status.** The models in this repository learned from computer-generated test sounds, not human voices.
-> They show that the pipeline and app work, so don't rely on them for real recordings. Training on real speech
-> (ASVspoof 2019 LA) is prepared, and **those results are still to come**.
+> **Project status.** The models are trained and tested on real speech (ASVspoof 2019 LA). The best one, Fusion, has a
+> **6.5% error** on the locked test set. On recordings from outside that dataset the error is much higher, about
+> **18 to 23%**, so treat every answer as a hint, not proof. The models bundled in this repository are small demo models
+> that learned from generated test sounds; the real-speech models are not included.
 
 Created and led by **[Nirney](https://github.com/Nirney05)**.
 
@@ -62,28 +63,64 @@ make serve      # API on port 8000
 Run `make web` in a second terminal, then open http://localhost:3000. `make test` runs the Python tests.
 For Docker, PostgreSQL and other settings, see [Deployment](docs/deployment.md).
 
-## Results so far
+## Results
 
-These are results on **generated test sounds only**, with a 32-clip test set and three training runs per model. The best
-model had a 12.5% equal error rate and the worst 43.8%, where guessing scores 50%. Combining models didn't give a
-clear improvement. See the [full tables](reports/results/toy/headline.md), or the Research page in the app.
+The error is the equal error rate (EER): lower is better, and guessing scores 50%. Neural results are the mean of three
+training runs.
 
-`make reproduce-toy` retrains these models and regenerates the tables.
+**Locked test set.** ASVspoof 2019 LA, 71,237 clips, 13 synthesis methods that never appeared in training:
 
-## Real speech
+| Model | Test EER |
+|---|---|
+| **Fusion (LCNN + WavLM)**, chosen on development data before any test access | **6.5%** |
+| WavLM (frozen) + MLP | 7.2% |
+| LFCC-LCNN | 17.7% |
+| LFCC-LCNN + augmentation (one run) | 18.1% |
+| Logistic regression on LFCC (one run) | 28.4% |
 
-The ASVspoof 2019 LA dataset isn't included. [data/README.md](data/README.md) explains how to download and prepare it.
-Two ways to train on it are set up:
+**Recordings from outside the training data.** In-the-Wild, 30,914 clips, 54 speakers, tested once. The "robust" models
+were also trained with simulated echo and noise:
 
-- `vf real-run`: a smaller, resumable run sized for a laptop GPU
+| Model | EER | Genuine called synthetic | Synthetic called genuine |
+|---|---|---|---|
+| Fusion | 23.0% | 82.0% | 1.2% |
+| Fusion, robust | 21.1% | 27.8% | 15.1% |
+| WavLM | 18.6% | 67.8% | 0.5% |
+| WavLM, robust | 17.6% | 24.5% | 12.1% |
+
+The last two columns use a fixed cut-off of 0.5.
+
+What this shows:
+
+- Results on one benchmark don't carry over to other recordings. This is the project's main limitation.
+- Robust training balanced the two kinds of mistake, but its gain in EER is too small to be sure of.
+- Fusion won on ASVspoof, while WavLM alone did better on In-the-Wild.
+- On ASVspoof, Fusion's weak points are attack A10 (24% EER), strong echo (22 to 34%) and very loud noise (22 to 26%).
+
+Full tables: [ASVspoof 2019 LA](reports/results/asvspoof2019-laptop/headline.md) ·
+[In-the-Wild](reports/v3/in_the_wild.csv) · [echo and noise, development set](reports/v3/robust_dev.csv)
+
+The [generated-sound benchmark](reports/results/toy/headline.md) on the app's Research page only checks that the pipeline
+works. `make reproduce-toy` regenerates it.
+
+## Train on real speech
+
+The datasets and real-speech models aren't included. [data/README.md](data/README.md) explains how to download and
+prepare the data. Then use one of these:
+
+- `vf -c configs/data/asvspoof2019_la.yaml real-run --stage train`: the resumable run behind the results above, sized
+  for a laptop GPU
 - `make reproduce`: the full five-seed run
 
-ASVspoof 2019 predates current voice cloning, so good results on it won't prove that modern fakes are detected.
+`scripts/run_app.sh` (Linux) starts the app with the robust models listed in `models/registry-app.yaml`. It needs those
+trained models in `runs/research/`, so it won't work from a fresh download.
+
+ASVspoof 2019 predates current voice cloning, so good results on it don't prove that modern fakes are detected.
 
 ## What is where
 
 ```
-configs/            base.yaml (Part D starting config) + data/ models/ experiments/ (EXP-001..EXP-020)
+configs/            base.yaml (Part D starting config) + data/ models/ experiments/ (EXP-001..EXP-022)
 data/               license_log.yaml, README (download + manifest commands); manifests and split files only
 src/vf/data/        manifest schema + validator, builders (LA19, 2021, ITW, MLAAD, WaveFake, toy), integrity,
                     dedup (PCM hash + fingerprint), splits (official / speaker / unseen_gen / external), leakage,
