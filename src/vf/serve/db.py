@@ -9,7 +9,18 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    create_engine,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 # Upload and enqueue are separate requests. Give one-time uploads time to reach the queue.
@@ -74,6 +85,14 @@ class AudioFile(Base):
         if self.ephemeral:
             deadline += EPHEMERAL_QUEUE_WINDOW
         return now() >= deadline
+
+
+class AudioBlob(Base):
+    """Encrypted audio, used only with VF_AUDIO_STORAGE=database."""
+    __tablename__ = "audio_blobs"
+    key: Mapped[str] = mapped_column(String(32), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
 
 
 class JobControl:
@@ -151,6 +170,11 @@ def make_session_factory(url: str, *, auto_migrate: bool = True) -> sessionmaker
     from vf.serve.migrate import ensure_schema
 
     kw: dict[str, Any] = {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}
+    if url.startswith("postgres"):
+        # Hosted databases hand out postgres:// addresses, close idle connections, and often sit behind a pooler
+        # that cannot keep prepared statements.
+        url = "postgresql+psycopg://" + url.split("://", 1)[1]
+        kw = {"pool_pre_ping": True, "connect_args": {"prepare_threshold": None}}
     if url.startswith("sqlite:///") and not url.startswith("sqlite:///:memory:"):
         Path(url[len("sqlite:///"):]).parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(url, future=True, **kw)

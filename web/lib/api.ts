@@ -4,6 +4,9 @@ import type {
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "/api/v1";
 
+/** The public site runs each analysis inside one request and has no always-on worker. */
+export const HOSTED = process.env.NEXT_PUBLIC_VF_HOSTED === "1";
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -75,6 +78,23 @@ export const api = {
   deleteAnalysis: (id: string) => req<void>(`/analyses/${id}`, { method: "DELETE" }),
   deleteAudio: (id: string) => req<{ audio_deleted: boolean }>(`/audio/${id}`, { method: "DELETE" }),
 };
+
+/** A free server sleeps when nobody uses it. Keep asking for up to 4 minutes while it starts. */
+export async function modelsWhenAwake(signal: AbortSignal, onWaiting: () => void): Promise<ModelsOut> {
+  const until = Date.now() + 4 * 60_000;
+  for (;;) {
+    try {
+      return await api.models(AbortSignal.any([signal, AbortSignal.timeout(20_000)]));
+    } catch (error) {
+      signal.throwIfAborted();
+      const refused = error instanceof ApiError && error.status < 500 && error.status !== 404;
+      if (refused || Date.now() > until) throw error;
+      onWaiting();
+    }
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+    signal.throwIfAborted();
+  }
+}
 
 export const terminal = (status: JobSummary["status"]) => status !== "queued" && status !== "running";
 

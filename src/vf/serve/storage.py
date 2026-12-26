@@ -5,10 +5,16 @@ from __future__ import annotations
 import os
 import re
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 from cryptography.fernet import Fernet, MultiFernet
+from sqlalchemy import delete, select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import sessionmaker
 
+from vf.serve.db import AudioBlob, AudioFile
+from vf.serve.settings import Settings
 from vf.utils.logging import get_logger
 
 log = get_logger(__name__)
@@ -53,3 +59,52 @@ class EncryptedStorage:
         except FileNotFoundError:
             return False
         return True
+
+
+class DatabaseStorage(EncryptedStorage):
+    """The same encryption, with the bytes in PostgreSQL. Database errors surface as OSError, like disk errors."""
+
+    def __init__(self, sf: sessionmaker, root: str | Path, key: str | None, previous_keys: tuple[str, ...] = ()):
+        super().__init__(root, key, previous_keys)
+        self.sf = sf
+
+    def put(self, data: bytes) -> str:
+        key = uuid.uuid4().hex
+        try:
+            with self.sf.begin() as db:
+                db.add(AudioBlob(key=key, data=self.f.encrypt(data)))
+        except SQLAlchemyError as exc:
+            raise OSError("Audio storage is unavailable") from exc
+        return key
+
+    def get(self, key: str) -> bytes:
+        self._path(key)  # validates the reference
+        try:
+            with self.sf() as db:
+                data = db.scalar(select(AudioBlob.data).where(AudioBlob.key == key))
+        except SQLAlchemyError as exc:
+            raise OSError("Audio storage is unavailable") from exc
+        if data is None:
+            raise FileNotFoundError(key)
+        return self.f.decrypt(data)
+
+    def delete(self, key: str) -> bool:
+        self._path(key)
+        try:
+            with self.sf.begin() as db:
+                return db.scalar(delete(AudioBlob).where(AudioBlob.key == key).returning(AudioBlob.key)) is not None
+        except SQLAlchemyError as exc:
+            raise OSError("Audio storage is unavailable") from exc
+
+    def delete_orphans(self, cutoff: datetime) -> None:
+        """Remove audio whose upload never finished saving."""
+        with self.sf.begin() as db:
+            used = select(AudioFile.id).where(AudioFile.storage_key == AudioBlob.key).exists()
+            db.execute(delete(AudioBlob).where(AudioBlob.created_at < cutoff, ~used)
+                       .execution_options(synchronize_session=False))
+
+
+def make_storage(settings: Settings, sf: sessionmaker) -> EncryptedStorage:
+    if settings.audio_storage == "database":
+        return DatabaseStorage(sf, settings.storage_dir, settings.encryption_key, settings.previous_keys)
+    return EncryptedStorage(settings.storage_dir, settings.encryption_key, settings.previous_keys)

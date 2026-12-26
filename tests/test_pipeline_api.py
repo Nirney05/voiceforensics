@@ -350,3 +350,38 @@ def test_resume_retrains_over_an_orphan_checkpoint(workspace: dict) -> None:
     art = RunArtifacts.load(run_dir)
     assert (run_dir / "model.joblib").read_bytes() != b"interrupted"
     assert art.checkpoint_sha256
+
+
+def test_inline_worker_finishes_jobs_in_the_request(workspace: dict) -> None:
+    from cryptography.fernet import Fernet
+
+    from vf.serve.app import create_app
+    from vf.serve.settings import Settings
+
+    store = workspace["ws"] / "inline-store"
+    st = Settings(database_url=f"sqlite:///{workspace['ws'] / 'inline.db'}", storage_dir=str(store),
+                  encryption_key=Fernet.generate_key().decode(),
+                  model_registry=str(workspace["ws"] / "registry.yaml"), embedded_worker=False, inline_worker=True)
+    with TestClient(create_app(st)) as c:
+        def upload(hours: str) -> str:
+            return c.post("/v1/audio/upload", files={"file": ("a.wav", _wav_bytes(workspace))},
+                          data={"consent": "true", "retention_hours": hours}).json()["audio_id"]
+
+        once = upload("0")
+        assert c.post("/v1/analysis/run", json={"audio_id": once, "explain": True}).status_code == 422
+        job = c.post("/v1/analysis/run", json={"audio_id": once, "explain": False}).json()
+        assert job["status"] == "done"
+        assert c.get(f"/v1/analysis/{job['id']}").json()["assessment"] and not list(store.iterdir())
+        kept = upload("1")
+        change = c.get("/v1/models").json()["transforms"][0]
+        test = c.post("/v1/robustness/test", json={"audio_id": kept, "transform": change["name"],
+                                                    "param": change["params"][0]}).json()
+        assert test["status"] == "done" and len(list(store.iterdir())) == 1
+        assert c.delete("/v1/session").status_code == 204 and not list(store.iterdir())
+
+
+def test_database_audio_needs_postgresql() -> None:
+    from vf.serve.settings import Settings
+
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        Settings(audio_storage="database", database_url="sqlite:///x.db", encryption_key="x")

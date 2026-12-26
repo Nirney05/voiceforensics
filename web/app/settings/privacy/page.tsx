@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAudioStore } from "@/components/AudioStore";
 import { ErrorBox, Loading } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, HOSTED } from "@/lib/api";
 import { errorMessage, when } from "@/lib/presentation";
 import type { SessionInfo } from "@/lib/types";
 
@@ -75,8 +75,8 @@ export default function Privacy() {
         <section>
           <h2 className="section-title mb-4">What happens to your audio</h2>
           <dl className="rows">
-            <div><dt className="font-semibold">While it’s stored</dt><dd className="text-ink-2">It’s encrypted. Unless you choose to keep it, it’s deleted after the analysis, or shortly after upload if you never start one.</dd></div>
-            <div><dt className="font-semibold">If you keep it</dt><dd className="text-ink-2">It expires at the time shown on the result. You can delete the audio or the result earlier from the same page.</dd></div>
+            <div><dt className="font-semibold">While it’s stored</dt><dd className="text-ink-2">It’s encrypted. Unless you choose to keep it, it’s deleted after the analysis, or {HOSTED ? "at the next cleanup" : "shortly after upload"} if you never start one.</dd></div>
+            <div><dt className="font-semibold">If you keep it</dt><dd className="text-ink-2">It expires at the time shown on the result. You can delete the audio or the result earlier from the same page.{HOSTED && " After it expires nobody can use it, and the encrypted copy is erased the next time anyone uses the site."}</dd></div>
             <div><dt className="font-semibold">When you play it</dt><dd className="text-ink-2">You hear the copy in your browser tab, which is gone once you reload. The server never sends your audio back.</dd></div>
           </dl>
           <p className="mt-5"><Link href="/workspace" className="link">Go to my analyses</Link></p>

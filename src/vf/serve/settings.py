@@ -26,6 +26,10 @@ class Settings:
     default_retention_h: float = field(default_factory=lambda: float(_env("VF_DEFAULT_RETENTION_H", "0")))
     max_retention_h: float = field(default_factory=lambda: float(_env("VF_MAX_RETENTION_H", "24")))
     embedded_worker: bool = field(default_factory=lambda: _env("VF_EMBEDDED_WORKER", "1") == "1")
+    # Hosts without an always-on worker (Vercel): finish each job inside the request that starts it.
+    inline_worker: bool = field(default_factory=lambda: _env("VF_INLINE_WORKER", "0") == "1")
+    # "files" uses storage_dir. "database" suits hosts whose disk is not shared or kept (PostgreSQL only).
+    audio_storage: str = field(default_factory=lambda: _env("VF_AUDIO_STORAGE", "files"))
     allowed_origins: tuple[str, ...] = field(
         default_factory=lambda: tuple(x.strip() for x in _env("VF_ALLOWED_ORIGINS",
                               "http://localhost:3000,http://127.0.0.1:3000").split(",") if x.strip()))
@@ -49,6 +53,12 @@ class Settings:
             raise ValueError("Set VF_ENCRYPTION_KEY for shared storage across processes")
         if self.profile != "demo" and (not self.secure_cookies or self.embedded_worker):
             raise ValueError("Non-demo profiles need secure cookies and a separate worker")
+        if self.inline_worker and self.embedded_worker:
+            raise ValueError("Choose either the inline worker or the embedded worker")
+        if self.audio_storage not in {"files", "database"}:
+            raise ValueError("VF_AUDIO_STORAGE must be files or database")
+        if self.audio_storage == "database" and not self.database_url.startswith("postgres"):
+            raise ValueError("Database audio storage needs PostgreSQL")
         if any(origin == "*" or not origin.startswith(("http://", "https://")) for origin in self.allowed_origins):
             raise ValueError("Configure explicit HTTP origins in VF_ALLOWED_ORIGINS")
         limits = (self.max_upload_mb, self.min_duration_s, self.max_duration_s, self.default_retention_h,

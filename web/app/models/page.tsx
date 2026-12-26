@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DemoNote, ErrorBox, Loading } from "@/components/ui";
-import { api } from "@/lib/api";
+import { modelsWhenAwake } from "@/lib/api";
 import { errorMessage, modelAbout, modelLabel } from "@/lib/presentation";
 import type { ModelsOut } from "@/lib/types";
 
 export default function Models() {
   const [info, setInfo] = useState<ModelsOut | null>(null);
+  const [waking, setWaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    api.models(controller.signal).then(setInfo).catch((e) => {
+    modelsWhenAwake(controller.signal, () => setWaking(true)).then(setInfo).catch((e) => {
       if (!controller.signal.aborted) setError(errorMessage(e));
     });
     return () => controller.abort();
@@ -26,7 +27,7 @@ export default function Models() {
         </div>
       </header>
       {error && <ErrorBox message={error} />}
-      {!error && !info && <Loading label="Loading models" />}
+      {!error && !info && <Loading label={waking ? "Starting the analysis server, this can take a minute or two" : "Loading models"} />}
       {info?.models.length === 0 && <ErrorBox message="No models are available." />}
       {info?.models.some((m) => m.scope === "demo") && <div className="mb-8"><DemoNote /></div>}
       {info && <div className="rows">

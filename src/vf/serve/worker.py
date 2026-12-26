@@ -39,7 +39,7 @@ from vf.serve.jobs import (
 )
 from vf.serve.runtime import ModelRuntime
 from vf.serve.settings import Settings
-from vf.serve.storage import EncryptedStorage
+from vf.serve.storage import DatabaseStorage, EncryptedStorage, make_storage
 from vf.serve.validation import UploadError, decode_upload
 from vf.utils.logging import get_logger
 
@@ -193,6 +193,9 @@ def sweep_expired(sf: sessionmaker, storage: EncryptedStorage) -> int:
 
 
 def reconcile_storage(sf: sessionmaker, storage: EncryptedStorage) -> None:
+    if isinstance(storage, DatabaseStorage):
+        storage.delete_orphans(now() - timedelta(minutes=15))
+        return
     cutoff = time.time() - 15 * 60
     with sf() as db:
         for path in storage.root.iterdir():
@@ -235,15 +238,57 @@ class EmbeddedWorker(threading.Thread):
                 self.stop.wait(self.poll)
 
 
+class InlineWorker:
+    """Finish jobs inside the request that starts them, for hosts that only run during requests.
+
+    One analysis at a time per process keeps memory bounded. A job left behind by a stopped server is picked
+    up by the next request, because jobs are claimed oldest first.
+    """
+
+    def __init__(self, sf: sessionmaker, runtime: ModelRuntime, storage: EncryptedStorage, settings: Settings,
+                 wait_seconds: float = 240):
+        self.sf, self.runtime, self.storage, self.settings = sf, runtime, storage, settings
+        self.wait_seconds = wait_seconds
+        self.busy = threading.Lock()
+        self.next_sweep = 0.0
+
+    def sweep(self) -> None:
+        """Delete expired audio and sessions, at most every 30 seconds."""
+        if time.monotonic() < self.next_sweep:
+            return
+        self.next_sweep = time.monotonic() + 30
+        try:
+            sweep_expired(self.sf, self.storage)
+            reconcile_storage(self.sf, self.storage)
+        except (SQLAlchemyError, OSError) as exc:
+            log.warning("Cleanup will be retried (%s).", type(exc).__name__)
+
+    def finish(self, model: type[Job], job_id: str) -> str:
+        """Work through the queue until this job ends, and return its status."""
+        until = time.monotonic() + self.wait_seconds
+        while True:
+            with self.sf() as db:
+                status = db.scalar(select(model.status).where(model.id == job_id))
+            if status not in PENDING or time.monotonic() > until:
+                return status or "cancelled"
+            worked = False
+            if self.busy.acquire(timeout=1):
+                try:
+                    worked = process_one(self.sf, self.runtime, self.storage, self.settings)
+                finally:
+                    self.busy.release()
+            if not worked:
+                time.sleep(0.3)  # another server has it, or a retry is waiting
+
+
 def run_forever(poll: float = 1.0) -> None:
     from vf.serve.db import make_session_factory
 
     st = Settings()
     if not st.encryption_key:
         raise ValueError("Set the same VF_ENCRYPTION_KEY for the API and the separate worker.")
-    worker = EmbeddedWorker(make_session_factory(st.database_url, auto_migrate=st.auto_migrate),
-                            ModelRuntime(st.model_registry, profile=st.profile),
-                            EncryptedStorage(st.storage_dir, st.encryption_key, st.previous_keys), poll, st)
+    sf = make_session_factory(st.database_url, auto_migrate=st.auto_migrate)
+    worker = EmbeddedWorker(sf, ModelRuntime(st.model_registry, profile=st.profile), make_storage(st, sf), poll, st)
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: worker.stop.set())
     log.info("Inference worker ready.")

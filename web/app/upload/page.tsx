@@ -7,7 +7,7 @@ import { useAudioStore } from "@/components/AudioStore";
 import { Icon } from "@/components/icons";
 import { ErrorBox } from "@/components/ui";
 import { Waveform } from "@/components/Waveform";
-import { api } from "@/lib/api";
+import { api, HOSTED, modelsWhenAwake } from "@/lib/api";
 import { errorMessage, modelAbout, modelLabel } from "@/lib/presentation";
 import type { ModelsOut } from "@/lib/types";
 
@@ -26,6 +26,7 @@ export default function Upload() {
   const [retentionChoice, setRetentionChoice] = useState<number | null>(null);
   const [info, setInfo] = useState<ModelsOut | null>(null);
   const [excluded, setExcluded] = useState<string[]>([]);
+  const [waking, setWaking] = useState(false);
   const [configurationError, setConfigurationError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<"upload" | "queue" | "discard" | null>(null);
@@ -37,7 +38,7 @@ export default function Upload() {
 
   useEffect(() => {
     const controller = new AbortController();
-    api.models(controller.signal).then(setInfo).catch((e) => {
+    modelsWhenAwake(controller.signal, () => setWaking(true)).then(setInfo).catch((e) => {
       if (!controller.signal.aborted) setConfigurationError(errorMessage(e));
     });
     if (new URLSearchParams(window.location.search).get("sample") === "procedural") {
@@ -59,7 +60,7 @@ export default function Upload() {
   }, []);
 
   const policy = info?.upload_policy;
-  const demo = info?.models.some((model) => model.scope === "demo") ?? true;
+  const demo = info?.models.some((model) => model.scope === "demo") ?? false;
   const retention = retentionChoice ?? policy?.default_retention_h ?? 0;
   const retentionOptions = [...new Set([0, 1, 24, retention, policy?.max_retention_h ?? 0])]
     .filter((hours) => hours <= (policy?.max_retention_h ?? 0)).sort((a, b) => a - b);
@@ -183,6 +184,9 @@ export default function Upload() {
             </select>
           </label>
           <p className="note mt-2">Keep it for an hour or more if you want to stress test the result afterwards. You can delete it early at any time.</p>
+          {waking && !info && !configurationError && (
+            <p className="note mt-4" role="status">The analysis server was asleep and is starting. This usually takes a minute or two.</p>
+          )}
           {configurationError && <div className="mt-4"><ErrorBox message={configurationError} /></div>}
           {info && !info.models.length && <div className="mt-4"><ErrorBox message="No analysis models are currently available." /></div>}
           {info && info.models.length > 0 && (
@@ -199,10 +203,10 @@ export default function Upload() {
                     <span><strong>{modelLabel(model.name)}</strong>{model.primary && " (main model)"}<br /><span className="small text-ink-2">{modelAbout(model.name)}</span></span>
                   </label>
                 ))}
-                <label className="check border-t border-line pt-4">
+                {!HOSTED && <label className="check border-t border-line pt-4">
                   <input type="checkbox" checked={explain} onChange={(e) => setExplain(e.target.checked)} />
                   <span>Also show which parts affect the score most<br /><span className="small text-ink-2">Silences each part in turn (occlusion). Takes longer.</span></span>
-                </label>
+                </label>}
               </fieldset>
             </details>
           )}
@@ -216,7 +220,7 @@ export default function Upload() {
           ))}
         </ul>
         <button type="button" disabled={!ready} onClick={submit} className="btn btn-primary w-full">
-          {stage === "upload" ? "Uploading…" : stage === "queue" ? "Starting…" : pending ? "Retry analysis" : "Run analysis"}
+          {stage === "upload" ? "Uploading…" : stage === "queue" ? (HOSTED ? "Analyzing…" : "Starting…") : pending ? "Retry analysis" : "Run analysis"}
         </button>
         {stage === "upload" && (
           <div className="mt-4 space-y-2">
@@ -224,6 +228,7 @@ export default function Upload() {
             <button type="button" className="link small" onClick={() => uploadController.current?.abort()}>Cancel upload</button>
           </div>
         )}
+        {HOSTED && stage === "queue" && <p role="status" className="small mt-4 text-ink-2">This can take a minute. Keep this page open.</p>}
         {pending && !busy && (
           <div className="mt-4 space-y-3">
             <p role="status" className="small text-ink-2">Your recording has uploaded, but the analysis hasn’t started. Try again, or discard the upload.</p>

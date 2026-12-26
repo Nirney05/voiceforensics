@@ -3,6 +3,7 @@ consumer uses the same preprocessing, segmentation, calibration and validation-f
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -22,6 +23,8 @@ from vf.models import registry as model_registry
 from vf.utils.repro import sha256_file
 
 RUN_FILE = "run.json"
+_encoders: dict[tuple[str | None, str | None, str], Any] = {}  # frozen, so models can share one copy in memory
+_last_embedding: dict[str, Any] = {}
 
 
 @dataclass
@@ -97,7 +100,11 @@ class Scorer:
                 torch.manual_seed(int(ck.split(":")[1]) if ":" in ck else 0)
                 self._encoder = WavLMEncoder(config=tiny_config())
             else:
-                self._encoder = WavLMEncoder(ck, self.art.model_cfg.get("ssl_revision"))
+                key = (ck, self.art.model_cfg.get("ssl_revision"), str(self.device))
+                if key not in _encoders:
+                    _encoders[key] = WavLMEncoder(ck, key[1])
+                    _encoders[key].freeze()
+                self._encoder = _encoders[key]
             self._encoder.to(self.device).eval()
         return self._encoder
 
@@ -113,7 +120,14 @@ class Scorer:
         if k in {"ssl", "features+ssl"}:
             from vf.models.wavlm import pooled_layer_embeddings
 
-            ssl = pooled_layer_embeddings(self.encoder, x).half().float()  # match float16 cache precision
+            # The app's models read the same windows through the same frozen encoder, so keep the latest result.
+            key = (id(self.encoder), hashlib.sha256(segs.tobytes()).hexdigest(), segs.shape)
+            last = _last_embedding.get("value")
+            if last is not None and last[0] == key:
+                ssl = last[1]
+            else:
+                ssl = pooled_layer_embeddings(self.encoder, x).half().float()  # match float16 cache precision
+                _last_embedding["value"] = (key, ssl)
         if k == "features":
             return (feats,)  # type: ignore[return-value]
         if k == "ssl":

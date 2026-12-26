@@ -59,9 +59,9 @@ from vf.serve.jobs import (
 from vf.serve.policy import POLICY_VERSION
 from vf.serve.runtime import ModelRuntime
 from vf.serve.settings import Settings
-from vf.serve.storage import EncryptedStorage
+from vf.serve.storage import make_storage
 from vf.serve.validation import UploadError, decode_upload
-from vf.serve.worker import EmbeddedWorker, clean_temporary, delete_audio
+from vf.serve.worker import EmbeddedWorker, InlineWorker, clean_temporary, delete_audio
 
 Idempotency = Annotated[str | None, Header(alias="Idempotency-Key", min_length=1, max_length=128)]
 
@@ -86,7 +86,8 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
     st = settings or Settings()
     rt = runtime or ModelRuntime(st.model_registry, profile=st.profile)
     sf = make_session_factory(st.database_url, auto_migrate=st.auto_migrate)
-    storage = EncryptedStorage(st.storage_dir, st.encryption_key, st.previous_keys)
+    storage = make_storage(st, sf)
+    inline = InlineWorker(sf, rt, storage, st) if st.inline_worker else None
     policy = S.UploadPolicy(max_upload_mb=st.max_upload_mb, min_duration_s=st.min_duration_s,
                             max_duration_s=st.max_duration_s, default_retention_h=st.default_retention_h,
                             max_retention_h=st.max_retention_h)
@@ -117,6 +118,13 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
 
     def session(request: Request, s: Session = Depends(db)) -> AnonymousSession:
         return require_session(request, s)
+
+    def accept(s: Session, job: Job) -> S.JobAccepted:
+        job_id, status = job.id, job.status
+        if inline and status in PENDING:
+            s.rollback()  # hand the connection back while the models run
+            status = inline.finish(type(job), job_id)
+        return S.JobAccepted(id=job_id, status=cast(S.Status, status))
 
     def require_models() -> None:
         if not rt.scorers:
@@ -175,6 +183,8 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
 
     @api.get("/models", response_model=S.ModelsOut)
     def models() -> S.ModelsOut:
+        if inline:
+            inline.sweep()
         return S.ModelsOut(models=[S.ModelInfo(**m) for m in rt.info()],
                            transforms=[S.TransformInfo(**t) for t in rt.transforms()], upload_policy=policy)
 
@@ -189,6 +199,8 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
 
     @api.post("/session", response_model=S.SessionInfo)
     def create_session(request: Request, response: Response, s: Session = Depends(db)) -> S.SessionInfo:
+        if inline:
+            inline.sweep()
         auth = current_session(request, s)
         if auth is None:
             auth = start_session(response, s, st)
@@ -201,6 +213,9 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
         lock_user(s, auth.user_id)
         auth.expires_at = now()
         s.commit()
+        if inline:
+            inline.next_sweep = 0  # delete this session's data now
+            inline.sweep()
         response.delete_cookie(COOKIE_NAME, secure=st.secure_cookies, httponly=True, samesite="strict")
 
     @api.post("/audio/upload", response_model=S.UploadResponse, status_code=201)
@@ -208,6 +223,8 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
                retention_hours: float = Form(-1.0, allow_inf_nan=False), s: Session = Depends(db)) -> S.UploadResponse:
         if not consent:
             raise HTTPException(400, "Confirm that you have the right to submit this recording.")
+        if inline:
+            inline.sweep()
         data = file.file.read(int(st.max_upload_mb * 1024 * 1024) + 1)
         try:
             meta, wave = decode_upload(data, st)
@@ -257,6 +274,8 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
             return S.JobAccepted(id=match.id, status=cast(S.Status, match.status))
         ensure_recording(audio)
         require_models()
+        if inline and req.explain:
+            raise HTTPException(422, "The view of which parts matter most is not available on this server.")
         names = list(dict.fromkeys(req.models or rt.scorers))
         if set(names) - rt.scorers.keys():
             raise HTTPException(422, "One or more selected models are unavailable.")
@@ -264,8 +283,7 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
             raise HTTPException(409, "A temporary recording supports one analysis.")
         job = AnalysisResult(audio_id=audio.id, requested_models=names, explain=req.explain,
                              deadline=deadline(auth, audio), spec=spec(names, audio))
-        accepted = enqueue(s, auth.user_id, job, idempotency_key, req.model_dump(), st)
-        return S.JobAccepted(id=accepted.id, status=cast(S.Status, accepted.status))
+        return accept(s, enqueue(s, auth.user_id, job, idempotency_key, req.model_dump(), st))
 
     @api.get("/analysis/{analysis_id}", response_model=S.AnalysisResultOut)
     def get_analysis(analysis_id: str, auth: AnonymousSession = Depends(session), s: Session = Depends(db)) -> S.AnalysisResultOut:
@@ -333,8 +351,7 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
             raise HTTPException(422, "Select a supported transform, parameter and model.")
         job = RobustnessResult(audio_id=audio.id, model_name=name, transform=req.transform, param=req.param,
                                deadline=deadline(auth, audio), spec=spec([name], audio))
-        accepted = enqueue(s, auth.user_id, job, idempotency_key, req.model_dump(), st)
-        return S.JobAccepted(id=accepted.id, status=cast(S.Status, accepted.status))
+        return accept(s, enqueue(s, auth.user_id, job, idempotency_key, req.model_dump(), st))
 
     @api.get("/robustness/{job_id}", response_model=S.RobustnessOut)
     def get_robustness(job_id: str, auth: AnonymousSession = Depends(session), s: Session = Depends(db)) -> S.RobustnessOut:
@@ -379,7 +396,7 @@ def create_app(settings: Settings | None = None, runtime: ModelRuntime | None = 
         job.started_at, job.finished_at, job.attempts = None, None, 0
         job.available_at, job.deadline = now(), deadline(auth, audio)
         s.commit()
-        return S.JobAccepted(id=job.id, status="queued")
+        return accept(s, job)
 
     @api.delete("/audio/{audio_id}", response_model=S.DeleteOut)
     def delete(audio_id: str, purge_results: bool = False, auth: AnonymousSession = Depends(session),
