@@ -13,7 +13,7 @@ parser.add_argument("--base", default="http://localhost:3000")
 parser.add_argument("--chromium", default=os.environ.get("CHROMIUM_EXECUTABLE"))
 arguments = parser.parse_args()
 base = arguments.base.rstrip("/")
-fixture = Path(__file__).resolve().parents[1] / "web/public/procedural-sample.wav"
+fixture = Path(__file__).resolve().parents[1] / "web/public/sample.flac"
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=arguments.chromium, args=["--disable-dev-shm-usage"])
@@ -30,7 +30,7 @@ with sync_playwright() as playwright:
     page.get_by_role("link", name="Analyze sample").click()
     page.get_by_text("Choose models", exact=True).click()
     expect(page.get_by_role("group", name="Models to run")).to_be_visible()
-    expect(page.get_by_text("procedural-sample.wav", exact=True)).to_be_visible()
+    expect(page.get_by_text("sample.flac", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Run analysis")).to_be_disabled()
     page.get_by_role("checkbox", name=re.compile("I have the right")).check()
     page.get_by_role("checkbox", name=re.compile("I understand")).check()
@@ -80,7 +80,7 @@ with sync_playwright() as playwright:
     expect(mobile.get_by_role("alert").filter(has_text="Start a browser session")).to_be_visible()
     mobile.get_by_role("link", name="New analysis").first.click()
     mobile.locator("input[type=file]").set_input_files(fixture)
-    expect(mobile.get_by_text("procedural-sample.wav", exact=True)).to_be_visible()
+    expect(mobile.get_by_text("sample.flac", exact=True)).to_be_visible()
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     mobile.get_by_role("checkbox", name=re.compile("I have the right")).check()
     mobile.get_by_role("checkbox", name=re.compile("I understand")).check()

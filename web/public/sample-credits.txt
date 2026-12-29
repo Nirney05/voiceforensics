@@ -1,0 +1,7 @@
+sample.flac on the VoiceForensics home page is three parts joined together. Only their length and volume were changed.
+
+0.0 to 10.4 s and 18.7 to 25.5 s: Moira Fogarty reading The Art of War for LibriVox (public domain)
+  https://archive.org/details/art_of_war_librivox  (art_of_war_01-02_sun_tzu.mp3, from 1:22 to 1:40)
+
+10.4 to 18.7 s: computer-generated voice "slt" from Flite, made for this site
+  https://github.com/festvox/flite

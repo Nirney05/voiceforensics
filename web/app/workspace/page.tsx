@@ -74,7 +74,7 @@ export default function Workspace() {
           <p className="page-intro mb-6">{page > 0 ? "You’ve reached the end of the list." : "Analyze a recording and its result will be listed here. You can try it with the built-in sample first."}</p>
           {page === 0 && <div className="flex flex-wrap items-center gap-5">
             <Link href="/upload" className="btn btn-primary">Analyze a recording</Link>
-            <Link href="/upload?sample=procedural" className="link">Try the sample</Link>
+            <Link href="/upload?sample=1" className="link">Try the sample</Link>
           </div>}
         </div>
       )}

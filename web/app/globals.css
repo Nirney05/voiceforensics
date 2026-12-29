@@ -149,13 +149,18 @@ summary::marker { color: var(--ink-3); }
 .home-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem 5rem; align-items: end; padding-block: 1.5rem 3rem; }
 .home-top h1 { font-size: clamp(2.9rem, 7.2vw, 6rem); line-height: .94; font-weight: 740; font-stretch: 116%; letter-spacing: -.038em; }
 .home-top p { font-size: 1.125rem; line-height: 1.5; color: var(--ink-2); }
+body { overflow-x: clip; } /* the tape is 100vw wide, which includes the scrollbar */
 .tape { width: 100vw; margin-left: calc(50% - 50vw); border-radius: 0; }
 .tape-picture { position: relative; height: clamp(11rem, 25vw, 20rem); }
 .tape-picture img { width: 100%; height: 100%; object-fit: fill; }
 .tape-picture input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .tape-picture:has(input:focus-visible) { outline: 2px solid var(--mark); outline-offset: -2px; }
 .tape-head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--mark); pointer-events: none; }
+.tape-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding-block: 1.1rem; }
+.tape-ask h2 { font-size: 1.375rem; font-weight: 660; }
 .tape-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; padding-block: .9rem; }
+.tape-fake { position: absolute; top: 0; bottom: 0; background: rgb(232 98 62 / .3); border-inline: 2px solid #e8623e; pointer-events: none; }
+.tape-fake b { position: absolute; left: .5rem; top: .5rem; padding: .1rem .45rem; background: #0d0c0a; color: #fff; font-size: .8125rem; font-style: normal; }
 .explain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: 1.5rem; }
 .explain h3 { font-weight: 660; font-size: 1.125rem; margin-bottom: .3rem; }
 .explain p { font-size: .9375rem; color: var(--ink-2); max-width: 34ch; }

@@ -7,7 +7,7 @@ api=http://127.0.0.1:8000/v1
 cookie_jar=$(mktemp)
 curl -fsS -c "$cookie_jar" -X POST "$api/session"
 curl -fsS -b "$cookie_jar" -c "$cookie_jar" \
-  -F 'file=@web/public/procedural-sample.wav' \
+  -F 'file=@web/public/sample.flac' \
   -F 'consent=true' -F 'retention_hours=0' "$api/audio/upload"
 ```
 

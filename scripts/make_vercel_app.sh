@@ -14,7 +14,7 @@ mkdir -p "$OUT/api"
 
 # Tracked and untracked-but-not-ignored files only, so node_modules, caches and private files stay out.
 git ls-files -co --exclude-standard -- web | grep -v -E '^web/(tests|playwright|Dockerfile)' \
-  | rsync -a --files-from=- ./ "$OUT/"
+  | rsync -a --ignore-missing-args --files-from=- ./ "$OUT/"
 git ls-files -co --exclude-standard -- src configs data/license_log.yaml "$REGISTRY" LICENSE README.md \
   pyproject.toml requirements.lock | rsync -a --files-from=- ./ "$OUT/api/"
 # Model run folders named in the registry (gitignored, so copied directly).

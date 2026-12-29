@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { SampleTape } from "@/components/SampleTape";
 import { DemoNote, Section } from "@/components/ui";
-import sample from "@/data/procedural-sample.json";
+import { HOSTED } from "@/lib/api";
 
 export default function Landing() {
   return (
@@ -15,8 +15,14 @@ export default function Landing() {
           <Link href="/upload" className="btn btn-primary">Analyze a recording <Icon name="arrow" /></Link>
         </div>
       </section>
-      <SampleTape seconds={sample.seconds} />
-      <div className="mt-8"><DemoNote><Link href="/research" className="link">See the test results</Link></DemoNote></div>
+      <SampleTape />
+      <div className="mt-8">{HOSTED ? (
+        <p className="demo-note">
+          <Icon name="info" />
+          <span><strong>Research models.</strong> In our test on real-world recordings, the main model had an error rate of about 21%, so
+            don’t treat an answer as proof. <Link href="/models" className="link">See the models</Link></span>
+        </p>
+      ) : <DemoNote><Link href="/research" className="link">See the test results</Link></DemoNote>}</div>
 
       <Section title="Three possible answers">
         <div className="scale scale-lg" style={{ paddingTop: 0 }} aria-hidden="true">

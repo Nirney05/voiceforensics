@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { IntervalChart, type IntervalRow } from "@/components/IntervalChart";
 import { DemoNote, Section } from "@/components/ui";
 import benchmark from "@/data/toy-benchmark.json";
+import { HOSTED } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Research" };
 
@@ -45,11 +46,17 @@ export default function Research() {
         <div>
           <h1 className="page-title">How well does it work?</h1>
           <p className="page-intro">On generated test sounds, the best model has a {ranked[0].value.toFixed(1)}% error rate and the worst {ranked.at(-1)!.value.toFixed(1)}%.
-            The test set is tiny, so treat small differences as noise. Performance on human speech hasn’t been established.</p>
+            The test set is tiny, so treat small differences as noise.{!HOSTED && " Performance on human speech hasn’t been established."}</p>
         </div>
         <a href="/toy-benchmark.md" download className="btn btn-quiet"><Icon name="download" />Download results</a>
       </header>
-      <DemoNote />
+      {HOSTED ? (
+        <p className="demo-note">
+          <Icon name="info" />
+          <span><strong>These are not the models this site runs.</strong> This page compares small demo models on generated test sounds.
+            {" "}<Link href="/models" className="link">See the models this site runs</Link></span>
+        </p>
+      ) : <DemoNote />}
 
       <Section title="Error rate by model">
         <p className="mb-5 text-ink-2" style={{ maxWidth: "68ch" }}>Lower is better. This is the equal error rate: the setting where a model wrongly flags genuine audio as often as it misses synthetic audio.

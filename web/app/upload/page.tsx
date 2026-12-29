@@ -9,6 +9,7 @@ import { ErrorBox } from "@/components/ui";
 import { Waveform } from "@/components/Waveform";
 import { api, HOSTED, modelsWhenAwake } from "@/lib/api";
 import { errorMessage, modelAbout, modelLabel } from "@/lib/presentation";
+import { SAMPLE } from "@/lib/samples";
 import type { ModelsOut } from "@/lib/types";
 
 const EXTENSIONS = [".wav", ".mp3", ".flac"];
@@ -41,14 +42,14 @@ export default function Upload() {
     modelsWhenAwake(controller.signal, () => setWaking(true)).then(setInfo).catch((e) => {
       if (!controller.signal.aborted) setConfigurationError(errorMessage(e));
     });
-    if (new URLSearchParams(window.location.search).get("sample") === "procedural") {
-      fetch("/procedural-sample.wav", { signal: controller.signal })
+    if (new URLSearchParams(window.location.search).has("sample")) {
+      fetch(`/${SAMPLE.file}`, { signal: controller.signal })
         .then((response) => {
           if (!response.ok) throw new Error("The sample is unavailable.");
           return response.blob();
         }).then((blob) => {
           if (controller.signal.aborted || chosen.current) return;
-          setFile(new File([blob], "procedural-sample.wav", { type: "audio/wav" }));
+          setFile(new File([blob], SAMPLE.file, { type: "audio/flac" }));
         }).catch((e) => {
           if (!controller.signal.aborted && !chosen.current) setError(errorMessage(e));
         });
